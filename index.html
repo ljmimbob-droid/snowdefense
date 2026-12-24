@@ -1749,7 +1749,8 @@ const SKILLS={boy:[
   {id:'pierce',n:'관통 공격',ic:'관통',d:'눈덩이 3개를 연달아 던지고, 모두 그 줄의 몹을 전부 뚫고 지나가요. 레벨이 오르면 한 발이 세져요',fx:l=>'3연속 · 모두 관통 · 한 발 피해 '+(100+20*(l-1))+'%',cd:12,sp:5},
   {id:'spread',n:'세 줄 던지기',ic:'6줄',d:'모든 줄에 한 번에 던져요',fx:l=>'한 발 피해 '+Math.round((1+0.15*(l-1))*100)+'%',cd:9,sp:5},
   {id:'shield',n:'눈벽 방패',ic:'방패',d:'잠깐 동안 눈벽을 세워 공격을 막아요',fx:l=>'눈벽 '+(4+l)+'초',cd:20,sp:5},
-  {id:'storm',n:'눈사태 (필살기)',ic:'필살',d:'화면 전체에 눈사태! 모든 몹에게 큰 피해 + 기절',fx:l=>'피해 '+(5+l)+'배 · 2초 기절',cd:45,sp:20}
+  {id:'storm',n:'눈사태 (필살기)',ic:'필살',d:'화면 전체에 눈사태! 모든 몹에게 큰 피해 + 기절',fx:l=>'피해 '+(5+l)+'배 · 2초 기절',cd:45,sp:20},
+  {id:'snowfall',leg:1,n:'만년설 강림',ic:'전설',d:'화면에 있는 모든 몹 위로 거대한 눈이 내려와, 몹이 쓰러질 때까지 천천히 짓눌러요 (보스에게는 안 통해요)',fx:l=>'0.5초마다 최대 체력의 5% · 다시 쓰기 '+Math.max(30,64-4*l)+'초',cd:60,cdl:l=>Math.max(30,64-4*Math.max(1,l)),sp:100}
 ],
 // 하린: 길을 미리 보는 능력 + 돌봄·회복형
 girl:[
@@ -1810,12 +1811,12 @@ SKILLS.oak=[
   {id:'spread',n:'잎사귀 세례',ic:'6줄',d:'모든 줄에 던져요',fx:l=>'한 발 피해 '+Math.round((1+0.15*(l-1))*100)+'%',cd:9,sp:10},
   {id:'storm',n:'숲의 분노 (필살기)',ic:'필살',d:'숲이 깨어나 모든 몹에게 큰 피해 + 기절',fx:l=>'피해 '+(5+l)+'배 · 2초 기절',cd:45,sp:20}];
 const skOf=k=>SKILLS[k]||[];
-const SK_HAS_IMG=['triple','clone','giant','pierce','spread','shield','storm'];   // 그림이 있는 스킬만 그림, 나머지는 글자·이모지
+const SK_HAS_IMG=['triple','clone','giant','pierce','spread','shield','storm','snowfall'];   // 그림이 있는 스킬만 그림, 나머지는 글자·이모지
 const skImg=(id,c)=>SK_HAS_IMG.includes(id)?'<img class="'+(c||'skimg')+'" alt="" src="sprites/sk_'+id+'.webp" onerror="this.remove()">':'';
 var FS_EMO={quad:'⚡',bigstun:'💫',blizzard:'🌨️',icefloor:'🧊',repair:'🔨',shield:'🛡️',tower:'🏰'};
 const fsImg=(id,c)=>'<span class="'+(c||'fsi')+' fsemo">'+(FS_EMO[id]||'❄️')+'</span>';
 const snImg=(id,c)=>'<img class="'+(c||'fsi')+'" alt="" src="sprites/snow_'+id+'.webp" onerror="this.remove()">';
-const SK3={triple:['연달아 3+Lv발','늘 3번째마다 연발','3+Lv연발'],clone:['그 자리에 분신이 남아 같이 던짐','빈 칸에 분신 도윤','한 칸 움직이면 분신'],giant:['큰 눈덩이 굴리기','맨 앞 몹 큰 한 방 + 얼림','그 줄 관통 + 기절'],pierce:['몹을 뚫는 3연발','사거리 안 모두 3번','3연발 모두 관통'],spread:['사방으로 12발','맨 앞 몹 3마리','모든 줄에 한 번에'],shield:['잠깐 무적','몹이 못 지나감','눈벽으로 막기'],storm:['주변 몹 모두 큰 피해 + 얼림','모든 몹 큰 피해 + 얼림','모든 몹 큰 피해 + 기절']};
+const SK3={snowfall:['모든 몹에 거대한 눈','모든 몹에 거대한 눈','0.5초마다 5% · 쓰러질 때까지'],triple:['연달아 3+Lv발','늘 3번째마다 연발','3+Lv연발'],clone:['그 자리에 분신이 남아 같이 던짐','빈 칸에 분신 도윤','한 칸 움직이면 분신'],giant:['큰 눈덩이 굴리기','맨 앞 몹 큰 한 방 + 얼림','그 줄 관통 + 기절'],pierce:['몹을 뚫는 3연발','사거리 안 모두 3번','3연발 모두 관통'],spread:['사방으로 12발','맨 앞 몹 3마리','모든 줄에 한 번에'],shield:['잠깐 무적','몹이 못 지나감','눈벽으로 막기'],storm:['주변 몹 모두 큰 피해 + 얼림','모든 몹 큰 피해 + 얼림','모든 몹 큰 피해 + 기절']};
 const isLearned=(k,id)=>!!(PROG.learned&&PROG.learned[k]&&PROG.learned[k].includes(id));
 function equipOf(k){PROG.equip=PROG.equip||{};const e=(PROG.equip[k]||[]).filter(id=>isLearned(k,id));PROG.equip[k]=e;return e}
 const skById=(k,id)=>skOf(k).find(x=>x.id===id);
@@ -1852,7 +1853,7 @@ function renderSkill(){
   $('skList').innerHTML=list.length?list.map(x=>{const on=eq.includes(x.id);
     const lr=isLearned(k,x.id),sp=PROG.sp||0;
     const lv=skLv(k,x.id),uc=skUpCost(lv);
-    return '<div class="skrow'+(x.soon?' soon':'')+'"><div><div class="n">'+skImg(x.id,'fsi')+x.n+(lv?' <b class="sklv">Lv '+lv+'</b>':'')+'<em>'+(x.soon?'준비 중':'쿨타임 '+x.cd+'초'+(lr?'':' · 스탯 '+x.sp+'개로 익히기'))+'</em></div><div class="d">'+x.d+
+    return '<div class="skrow'+(x.soon?' soon':'')+(x.leg?' leg':'')+'"><div><div class="n">'+skImg(x.id,'fsi')+x.n+(x.leg?'<i class="legt">전설</i>':'')+(lv?' <b class="sklv">Lv '+lv+'</b>':'')+'<em>'+(x.soon?'준비 중':'쿨타임 '+(x.cdl?x.cdl(lv||1):x.cd)+'초'+(lr?'':' · 스탯 '+x.sp+'개로 익히기'))+'</em></div><div class="d">'+x.d+
       (x.fx&&!x.soon?'<br><b class="fb">'+(lv>=SK_MAX?'지금: '+x.fx(lv)+' · 최대 레벨! 더 키우기는 스킬 지도에서 (준비 중)':lv?'지금: '+x.fx(lv)+' → 다음 Lv '+(lv+1)+': '+x.fx(lv+1):'Lv 1: '+x.fx(1))+'</b>':'')+(x.soon?'':'<br><span class="skmap">🗺️ 스킬 지도 (스킬 속 스킬) · 준비 중</span>')+'</div></div>'+
       (x.soon?'<button type="button" disabled>준비 중</button>':lr?'<div class="skbtns"><button type="button" data-id="'+x.id+'">'+(on?'해제':'장착')+'</button>'+(lv>=SK_MAX?'<button type="button" disabled>최대 Lv '+SK_MAX+'</button>':'<button type="button" class="bsp" data-skup="'+x.id+'"'+(sp<uc?' disabled':'')+'>Lv '+(lv+1)+' · 스탯 '+uc+'</button>')+'</div>':'<button type="button" class="bsp" data-learn="'+x.id+'"'+(sp<x.sp?' disabled':'')+'>익히기 · 스탯 '+x.sp+'</button>')+'</div>'}).join('')
     :'<p>'+CHAR_NAME[k]+'의 스킬은 준비 중이에요.</p>';
@@ -1873,11 +1874,12 @@ function buildSkillBar(){
   S.skUI='';
 }
 $('skills').addEventListener('pointerdown',e=>{const b=e.target.closest('.sk');if(!b)return;e.preventDefault();audio();useSkill(+b.dataset.i)});
-function slAutoLane(dt){if(!PROG.skAuto||!S.running||S.paused||!S.enemies.some(e=>e.hp>0&&!e.dying))return;S.autoT=(S.autoT||0)-dt;if(S.autoT>0)return;S.autoT=0.6;const eq=equipOf(charKey);for(let i=0;i<eq.length;i++){const id=eq[i];if(id&&!((S.skCd[id]||0)>0)&&id!=='clone'&&!(id==='n_revive'&&!(S.allies||[]).some(a=>a.dead&&!a.gun))){useSkill(i);if((S.skCd[id]||0)>0)break}}}
+function slAutoLane(dt){if(!PROG.skAuto||!S.running||S.paused||!S.enemies.some(e=>e.hp>0&&!e.dying))return;S.autoT=(S.autoT||0)-dt;if(S.autoT>0)return;S.autoT=0.6;const eq=equipOf(charKey);for(let i=0;i<eq.length;i++){const id=eq[i];if(id&&!((S.skCd[id]||0)>0)&&id!=='clone'&&!(id==='snowfall'&&!sfAuto())&&!(id==='n_revive'&&!(S.allies||[]).some(a=>a.dead&&!a.gun))){useSkill(i);if((S.skCd[id]||0)>0)break}}}
 function useSkill(i){
   if(!S.running||S.paused||S.ko>0||S.stun>0)return;const id=equipOf(charKey)[i],x=id&&skById(charKey,id);if(!x||x.soon)return;
   if((S.skCd[id]||0)>0)return;
   const L=skLv(charKey,id);
+  if(id==='snowfall'){if(!sfTargets().length){S.pops.push({x:S.hx,y:S.hy-160,t:0,txt:'눈을 내릴 몹이 없어요',col:'#bfe3ff',big:false});return}S.skCd[id]=x.cdl(L);sfCast();return}
   if(id==='pierce'){S.pierceNext=L;S.skCd[id]=x.cd;throwNow();S.pops.push({x:S.hx,y:S.hy-160,t:0,txt:'관통 3연발!',col:'#ff9ad0',big:true});beep(600,0.12,'sawtooth',0.04)}
   if(id==='triple'){S.tripleNext=L;S.skCd[id]=x.cd;throwNow();S.pops.push({x:S.hx,y:S.hy-160,t:0,txt:(3+L)+'연발!',col:'#ffd23a',big:true});beep(700,0.1,'triangle',0.05)}
   if(id==='giant'){S.giantNext=true;S.skCd[id]=x.cd;throwNow();S.pops.push({x:S.hx,y:S.hy-160,t:0,txt:'왕눈덩이!',col:'#ffd23a',big:true});beep(300,0.15,'square',0.05)}
@@ -1932,7 +1934,7 @@ const FR_DUR=0.25,FR_GAP=0.15;   // 친구는 1초에 2.5번 던져요
 const FR_PLAN=[{n:3,c:3000},{n:10,c:9000},{n:30,c:25000}];
 const FR_LIST=['boy','girl','grandpa','kid'];
 const frData=()=>PROG.friend||null;
-function frSkills(k){const L=(PROG.learned&&PROG.learned[k])||[],all=skOf(k).filter(x=>x.id!=='clone');
+function frSkills(k){const L=(PROG.learned&&PROG.learned[k])||[],all=skOf(k).filter(x=>x.id!=='clone'&&x.id!=='snowfall');
   const got=all.filter(x=>L.includes(x.id));return got.length?got:all.slice(0,1)}
 const frLv=k=>(charP(k).lv||1);
 function frBuy(k,i){const p=FR_PLAN[i];if(!p||PROG.coins<p.c)return false;PROG.coins-=p.c;const d=frData();
@@ -2027,7 +2029,7 @@ function skillUI(){
   const eq=equipOf(charKey);let key='';const bs=$('skills').children;
   for(let i=0;i<6;i++){const id=eq[i],x=id&&skById(charKey,id),cd=id?(S.skCd[id]||0):0,arm=id==='clone'&&S.cloneArm;
     key+=Math.ceil(cd*10)+(arm?'a':'')+',';
-    if(!bs[i]||!x)continue;bs[i].style.setProperty('--p',x.cd?cd/x.cd:0);bs[i].querySelector('em').textContent=cd>0?Math.ceil(cd):'';bs[i].classList.toggle('arm',!!arm);bs[i].classList.toggle('cd',cd>0)}
+    if(!bs[i]||!x)continue;bs[i].style.setProperty('--p',x.cd?Math.min(1,cd/(x.cdl?x.cdl(skLv(charKey,id)):x.cd)):0);bs[i].querySelector('em').textContent=cd>0?Math.ceil(cd):'';bs[i].classList.toggle('arm',!!arm);bs[i].classList.toggle('cd',cd>0)}
   S.skUI=key;
 }
 function spawnClone(r,c){
@@ -4001,8 +4003,7 @@ setInterval(()=>{try{playTick()}catch(e){}},1000);
 function playText(){const p=PLAY();return ['눈덩이 디펜스 플레이 기록','전체 '+ptm(p.t)+' (전투 '+ptm(p.b)+') · '+CHAR_NAME[charKey]+' Lv '+(charP(charKey).lv||1)+' · 최고 '+(stData(K).top||0)+'층'].concat(Object.keys(p.r).map(Number).sort((a,b)=>a-b).map(f=>f+'층: '+ptm(p.r[f][0])+' · Lv '+p.r[f][1]+' · 진 횟수 '+p.r[f][2])).join('\n')}
 function openPlay(msg){const p=PLAY(),F=Object.keys(p.r).map(Number).sort((a,b)=>b-a);let h='<h3>⏱ 플레이 기록</h3><div class="bsub">전체 <b>'+ptm(p.t)+'</b> · 전투 '+ptm(p.b)+' · 최고 '+(stData(K).top||0)+'층</div>';
   h+=F.length?'<div class="pltb"><table><tr><th>처음 깬 층</th><th>걸린 시간</th><th>전체 시간</th><th>레벨</th><th>진 횟수</th></tr>'+F.map(f=>{const g=F.filter(x=>x<f),b=g.length?p.r[g[0]][0]:0;return '<tr><td>'+f+'층</td><td>'+ptm(p.r[f][0]-b)+'</td><td>'+ptm(p.r[f][0])+'</td><td>Lv '+p.r[f][1]+'</td><td>'+p.r[f][2]+'</td></tr>'}).join('')+'</table></div>':'<div class="fsempty">층을 처음 깨면 여기에 시간이 적혀요</div>';
-  $('bipBody').classList.remove('wide');BIclr();$('bipBody').innerHTML=h+(msg?'<div class="bsub">'+msg+'</div>':'')+'<div class="bbtn"><button type="button" data-plcopy="1">📋 기록 복사</button><button type="button" class="gray" data-bclose="1">닫기</button></div>';$('ovBagInfo').hidden=false}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-plcopy]');if(!b)return;e.stopPropagation();audio();const t=playText(),ok=()=>openPlay('복사했어요! 채팅창에 붙여 넣으면 돼요.');const old=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let g=false;try{g=document.execCommand('copy')}catch(e2){}a.remove();g?ok():openPlay('복사가 안 돼요. 화면을 찍어 주세요.')};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old()},true);
+  $('bipBody').classList.remove('wide');BIclr();$('bipBody').innerHTML=h+(msg?'<div class="bsub">'+msg+'</div>':'')+'<div class="bbtn"><button type="button" class="gray" data-bclose="1">닫기</button></div>';$('ovBagInfo').hidden=false}
 {const st=document.createElement('style');st.textContent='.pltb{max-height:46vh;overflow:auto;margin:.4em 0}.pltb table{width:100%;border-collapse:collapse;font-size:.9em}.pltb th,.pltb td{padding:.25em .4em;text-align:center;border-bottom:1px solid rgba(120,90,50,.25);white-space:nowrap}.pltb th{position:sticky;top:0;background:#fff3d8;font-weight:normal}';document.head.append(st)}
 Object.assign(window,{ptm,openPlay,playText,playTick});
 // ===================== 이야기: 시작 장면 · 1~10층 (1장 백설 스키 마을) =====================
@@ -4871,6 +4872,37 @@ qv.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)retur
     for(const c of K2){let b=M.get(c.n);if(!b){b=mk(c.n);M.set(c.n,b)}const w=b.offsetWidth||40,out=/bip|iinfo/.test(c.n.className)&&c.rt+w+8<R.right;if(!out)c.n.classList.add('scPad');
       b.style.left=(out?c.rt-R.left+5:c.rt-R.left-w-5)+'px';b.style.top=((c.t+c.bt)/2-R.top)+'px';b.children[0].style.visibility=c.n.scrollTop<4?'hidden':'';b.children[1].style.visibility=c.n.scrollTop>=c.n.scrollHeight-c.n.clientHeight-4?'hidden':''}}
   setInterval(scan,250)}
+// ===================== 도윤 전설 스킬: 만년설 강림 (블렌더 그림 snf_ball · snf_burst) =====================
+/* 보스를 뺀 화면의 모든 몹 위로 큰 눈이 내려와 0.5초마다 최대 체력 5% · 몹이 쓰러질 때까지 */
+{const BR=74,FALL=.6,BW=BR*3.05,XW=BR*6.2;   /* 눈 반지름 · 떨어지는 시간 · 그림 크기 */
+const sfOn=e=>(S.snf||[]).some(b=>b.e===e&&!b.done),live=()=>S.enemies.filter(e=>e.hp>0&&!e.dying&&!e.boss&&!e.mid&&e.x<W+20&&!sfOn(e));
+window.sfPre=()=>{limg('snf_ball');limg('snf_burst')};
+window.sfTargets=live;
+window.sfAuto=()=>{const n=live().length;return n>=Math.max(1,Math.min(3,(S.maxOn||3)-1))||(n>=1&&!S.queue.length)};
+const place=b=>{const e=b.e,fy=ROW_Y[e.row],z=depthSc(fy),top=fy-112*z,R=BR*z;b.x=e.x;b.z=z;
+  const u=Math.min(1,b.t/FALL),y1=top+(fy-8-top)*b.p-R;b.y=u<1?-R*2+(y1+R*2)*u*u:y1;b.fy=fy;b.R=R};
+window.sfCast=function(){sfPre();const T=live().sort((a,b)=>a.x-b.x);S.snf=(S.snf||[]).filter(b=>!b.done);T.forEach((e,i)=>S.snf.push({e,t:-i*.09,n:0,p:0,h0:e.hp,ph:i*5}));
+  S.banner={text:'❄ 만년설 강림!',t:0};S.shake=.3;beep(1240,.5,'sine',.05);beep(330,.7,'triangle',.05);cnNoise(1.1,1500,160,.5);
+  const D=2.2;V(D,(u,t)=>{ctx.fillStyle='rgba(8,18,64,'+.5*vfIO(t,D,.25,.9)+')';ctx.fillRect(0,0,W,H)},'g');
+  V(1.5,(u,t)=>{const a=vfIO(t,1.5,.15,.6);glow(W*.62,-10,560,'255,214,110',.55*a,230);ctx.lineCap='round';for(let i=0;i<46;i++){const x=560+vfH(i)*760-t*60,y=((vfH(i+50)*720+t*(620+vfH(i+9)*500))%800)-40;ctx.globalAlpha=a*(.35+.5*vfH(i+20));ctx.strokeStyle=i%6?'#e8f6ff':'#ffe08a';ctx.lineWidth=1.5+vfH(i+30)*2.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+7,y-34-vfH(i)*30);ctx.stroke()}})};
+function boom(b){if(b.done)return;b.done=true;place(b);const x=b.x,y=b.y,z=b.z;S.shake=Math.max(S.shake,.18);cnNoise(.38,1700,180,.55);beep(190,.2,'triangle',.05);
+  V(.72,(u,t)=>{glow(x,y,150*z*(1+u),'190,230,255',1-u);const im=limg('snf_burst');if(!im.complete||!im.naturalWidth)return;const f=Math.min(15,Math.floor(u*16)),w=XW*z,q=im.width/4;ctx.drawImage(im,f%4*q,Math.floor(f/4)*q,q,q,x-w/2,y-w/2,w,w)})}
+function tick(dt){if(!S||!S.snf||!S.snf.length)return;
+  for(const b of S.snf){if(b.done)continue;const e=b.e;b.t+=dt;if(e.hp<=0||e.dying||!S.enemies.includes(e)){if(b.t>FALL*.6)boom(b);else b.done=true;continue}
+    if(b.t<FALL)continue;if(!b.hit){b.hit=1;S.shake=Math.max(S.shake,.22);S.fx.push({img:'boss_puff',x:e.x,y:ROW_Y[e.row]-100*b.z,t:0,life:.45,s:.6});cnNoise(.3,420,70,.4)}
+    b.p+=(Math.min(1,1-e.hp/Math.max(1,b.h0))-b.p)*Math.min(1,dt*3);
+    while(b.n<=(b.t-FALL)/.5&&e.hp>0&&!e.dying){b.n++;const d=Math.max(1,Math.ceil(e.max*.05));e.hp=Math.max(0,e.hp-d);e.flash=.12;S.pops.push({x:e.x+(b.n%2?26:-26),y:ROW_Y[e.row]-60,t:0,txt:'-'+d,col:'#9fe8ff',big:false});beep(520+b.n*14,.07,'sine',.02);if(e.hp<=0){kill(e);boom(b);break}}}
+  S.snf=S.snf.filter(b=>!b.done)}
+{const _u=update;update=function(dt){_u(dt);if(S&&S.running&&!S.paused&&!S.poster)tick(dt)}}
+function draw(){const im=limg('snf_ball'),q=im.width/4;for(const b of S.snf.slice().sort((a,c)=>a.e.row-c.e.row)){if(b.done||b.t<0)continue;place(b);const {x,y,z,R}=b,w=BW*z,f=Math.floor(S.t*11+b.ph)%16,hit=b.t>=FALL,sh=hit?Math.sin(b.t*34)*1.2:0;
+    ctx.save();ctx.globalAlpha=.32*Math.min(1,b.t/FALL);ctx.fillStyle='#0a1c44';ctx.beginPath();ctx.ellipse(x,b.fy+6,R*.95,R*.24,0,0,TAU);ctx.fill();ctx.restore();
+    glow(x,y,R*1.75,'120,196,255',.55+.15*Math.sin(b.t*5));if(!hit){ctx.save();const g=ctx.createLinearGradient(0,y-R*3.4,0,y);g.addColorStop(0,'rgba(210,236,255,0)');g.addColorStop(1,'rgba(210,236,255,.6)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-R*.25,y-R*3.4);ctx.lineTo(x+R*.25,y-R*3.4);ctx.lineTo(x+R*.9,y);ctx.lineTo(x-R*.9,y);ctx.fill();ctx.restore()}
+    if(im.complete&&im.naturalWidth)ctx.drawImage(im,f%4*q,Math.floor(f/4)*q,q,q,x-w/2+sh,y-w/2,w,w);
+    if(hit){ctx.save();ctx.fillStyle='#f4faff';for(let i=0;i<9;i++){const u=(b.t*1.3+vfH(i+b.ph))%1,X=x+(vfH(i*3+b.ph)-.5)*R*2.3,Y=y+R*.55+u*(b.fy-y-R*.45);ctx.globalAlpha=(1-u)*.9;ctx.beginPath();ctx.arc(X,Y,2+vfH(i+4)*3.5,0,TAU);ctx.fill()}ctx.restore();hpBar(x,y-R-26*z,96,b.e.hp,b.e.max,'#ff6a4a',0)}}}
+{const _r=render;render=function(){_r();if(S&&S.snf&&S.snf.length&&!S.poster){const k=cv.width/W;ctx.save();ctx.setTransform(k,0,0,k,0,0);try{draw()}catch(e){}ctx.restore()}}}
+{const _b=buildSkillBar;buildSkillBar=function(){_b();if(equipOf(charKey).includes('snowfall'))sfPre()}}
+{const st=document.createElement('style');st.textContent='.skrow.leg{background:linear-gradient(100deg,rgba(255,196,70,.28),rgba(90,150,255,.22));border:2px solid #ffcf5a}.skrow.leg .n{color:#ffe9a8}.legt{font-style:normal;font-size:12px;background:linear-gradient(#ffd75e,#e08a1a);color:#4a2600;border-radius:6px;padding:1px 7px;margin:0 6px}.sk:has(img[src*=sk_snowfall]){border-color:#ffd75e;box-shadow:0 0 10px rgba(255,205,90,.85),0 3px 0 #263d7a}';document.head.append(st)}
+}
 {const h=document.querySelector('#ovHub .big');if(h)h.textContent='✨ 스킬 관리'}document.title='눈덩이 디펜스';
 })();
 
