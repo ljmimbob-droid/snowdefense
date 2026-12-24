@@ -723,7 +723,7 @@ font-size:13px;color:#9fb3d1;padding:10px;background:rgba(0,0,0,.15);border-radi
         <button type="button" id="mNormal">일반 버전<small>내 저장 기록으로 이어하기</small></button>
         <button type="button" id="mDemo" hidden></button>
       </div>
-      <div class="ctlsel" id="ctlSel">폰 조작: <button type="button" data-c="joy">조이스틱</button><button type="button" data-c="dpad">방향키</button></div>
+      <div class="ctlsel" id="ctlSel">폰 조작: <button type="button" data-c="dpad">방향키</button><button type="button" data-c="joy">조이스틱</button></div>
       <div class="ctlsel" id="atkSel">공격: <button type="button" data-a="auto">자동 공격</button><button type="button" data-a="manual">수동 공격</button></div>
     </div>
     <div id="modeDemo" hidden>
@@ -963,7 +963,7 @@ const CHAR_LOCK={girl:'harin'}; // 이 구역을 통과해야 쓸 수 있는 캐
 // 진행 저장 (이 기기 브라우저에만 저장)
 // 저장: 일반 버전과 데모 버전은 따로 저장
 let SAVE_KEY='snowball_prog_v1',DEMO=false;
-const freshProg=()=>({cleared:[],coins:0,last:'start',up:{},chars:{},sp:0});
+const freshProg=()=>({cleared:[],coins:0,last:'start',up:{},chars:{},sp:0,skAuto:true});
 let PROG=freshProg();
 function loadProg(){PROG=freshProg();try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&Array.isArray(v.cleared))PROG=Object.assign(PROG,v);if(!PROG.up||typeof PROG.up!=='object')PROG.up={}}catch(e){}try{migrateMap()}catch(e){console.warn(e)}try{migratePierce()}catch(e){console.warn(e)}try{migrate66()}catch(e){console.warn(e)}}
 function migrate66(){if(PROG.f66)return;if(PROG.fgV!==4){PROG.f66=1;return}for(const k of ['fcell','fe']){const o=PROG[k];if(!o||typeof o!=='object')continue;const n={};for(const a in o){const v=+a-1;n[v>=0&&v<20?Math.floor(v/4)*6+v%4+1:a]=o[a]}PROG[k]=n}PROG.f66=1}
@@ -1302,21 +1302,21 @@ function joyMove(e){const r=joy.getBoundingClientRect(),R2=r.width/2;let dx=e.cl
 function joyEnd(){joyId=null;JOY.x=JOY.y=0;knob.style.transform=''}
 // 방향키: 누르는 동안 그 방향으로 (조이스틱과 같은 이동 규칙 사용 → 한 칸씩, 꾹 누르면 계속)
 const DPV={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};let dpId=null,dpBtn=null;
-function dpSet(b){if(dpBtn)dpBtn.classList.remove('on');dpBtn=b;if(b){b.classList.add('on');const v=DPV[b.dataset.d];JOY.x=v[0];JOY.y=v[1]}else{JOY.x=JOY.y=0}}
+function dpSet(b){if(dpBtn)dpBtn.classList.remove('on');dpBtn=b;if(b){b.classList.add('on');const v=DPV[b.dataset.d];JOY.x=v[0];JOY.y=v[1];JOY.tap=b.dataset.d;JOY.tt=performance.now()}else{JOY.x=JOY.y=0}}
 const dpad=$('dpad');
 dpad.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();audio();dpId=e.pointerId;try{dpad.setPointerCapture(e.pointerId)}catch(_){}dpSet(b)});
 dpad.addEventListener('pointermove',e=>{if(e.pointerId!==dpId)return;const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest('#dpad button');if(b&&b!==dpBtn)dpSet(b)});
 const dpEnd=e=>{if(e.pointerId!==dpId)return;dpId=null;dpSet(null)};
 dpad.addEventListener('pointerup',dpEnd);dpad.addEventListener('pointercancel',dpEnd);dpad.addEventListener('lostpointercapture',dpEnd);
 // 조작 방식 저장
-let CTL='joy';try{CTL=localStorage.getItem('snowball_ctl')||'joy'}catch(_){}
-function setCtl(c){CTL=c;document.body.classList.toggle('ctl-dpad',c==='dpad');try{localStorage.setItem('snowball_ctl',c)}catch(_){}
+let CTL='dpad';try{CTL=localStorage.getItem('snowball_ctl2')||'dpad'}catch(_){}
+function setCtl(c){CTL=c;document.body.classList.toggle('ctl-dpad',c==='dpad');try{localStorage.setItem('snowball_ctl2',c)}catch(_){}
   for(const b of $('ctlSel').querySelectorAll('button'))b.classList.toggle('on',b.dataset.c===c);JOY.x=JOY.y=0}
 $('ctlSel').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){audio();setCtl(b.dataset.c)}});
 setCtl(CTL);
 // 공격 방식: 자동(눈사람이 있으면 계속 던짐, 각도·스킬만 조작) / 수동(공격 버튼·스페이스바)
-let ATK='manual';try{ATK=localStorage.getItem('snowball_atk')||'manual'}catch(_){}
-function setAtk(a){ATK=a;document.body.classList.toggle('atk-auto',a==='auto');try{localStorage.setItem('snowball_atk',a)}catch(_){}
+let ATK='auto';try{ATK=localStorage.getItem('snowball_atk2')||'auto'}catch(_){}
+function setAtk(a){ATK=a;document.body.classList.toggle('atk-auto',a==='auto');try{localStorage.setItem('snowball_atk2',a)}catch(_){}
   for(const b of $('atkSel').querySelectorAll('button'))b.classList.toggle('on',b.dataset.a===a);if(S)S.hold=false;
   const ba=$('bAtk');if(ba){ba.textContent=a==='auto'?'자동 공격':'수동 공격';ba.classList.toggle('on',a==='auto')}}
 $('bAtk').addEventListener('click',()=>{audio();setAtk(ATK==='auto'?'manual':'auto');if(S&&S.pops)S.pops.push({x:W/2,y:200,t:0,txt:ATK==='auto'?'자동 공격으로 바꿨어요':'수동 공격으로 바꿨어요',col:'#fff',big:true})});
@@ -1409,6 +1409,7 @@ function update(dt){
   // 조이스틱: 상하좌우 중 크게 민 방향으로 한 칸, 계속 밀면 0.28초마다 한 칸 더
   let jd=null;const jm=Math.hypot(JOY.x,JOY.y);
   if(jm>0.45)jd=Math.abs(JOY.x)>Math.abs(JOY.y)?(JOY.x>0?'r':'l'):(JOY.y>0?'d':'u');
+  if(!jd&&JOY.tap&&performance.now()-JOY.tt<250)jd=JOY.tap;JOY.tap=null;   // 방향키를 아주 짧게 눌러도 한 칸
   if(jd!==S.joyDir){S.joyDir=jd;S.stepT=0}
   if(jd&&S.stun<=0){S.stepT-=dt;if(S.stepT<=0){const d={u:[-1,0],d:[1,0],l:[0,-1],r:[0,1]}[jd];step(d[0],d[1]);S.stepT=0.28}}
   const tp=cellPos(S.row,S.col);S.hx+=(tp[0]-S.hx)*Math.min(1,dt*16);S.hy+=(tp[1]-S.hy)*Math.min(1,dt*16);
@@ -3887,6 +3888,10 @@ body.solo-on #joy,body.solo-on .ctrl{display:none!important}
 #solo .hs{outline:none}#solo .lqb{position:absolute;left:45%;bottom:1.6%;transform:translateX(-50%);display:flex;gap:.5vw;z-index:5}#solo .lqb button{font-family:Jua,sans-serif;white-space:nowrap;font-size:clamp(12px,1.6vw,18px);padding:.3em .8em;border-radius:.8em;border:2px solid #ffe0a0;color:#fff;background:linear-gradient(#ff9a3c,#e0661e);box-shadow:0 3px 0 rgba(80,30,0,.5);cursor:pointer}#solo .lqb button:hover{background:#ffb93a;color:#3a1e00}#solo .hs.inv b{bottom:auto;top:0;font-size:clamp(12px,1.6vw,18px);background:linear-gradient(#ff9a3c,#e0661e);border-color:#ffe0a0;color:#fff}#solo .hs.inv:hover b{background:#ffb93a;color:#3a1e00}#solo canvas.ysA,#solo canvas.pcA{position:absolute;left:0;top:0;width:100%;height:100%;display:block}#solo .hs[data-so=base] b,#solo .hs[data-so=skill] b{bottom:auto;top:-.3em}
 #solo .npcSay{position:absolute;left:4%;top:42%;max-width:26%;background:#fff8e8;color:#4a2e12;border:2px solid #c89a5a;border-radius:1em;padding:.5em .8em;font-size:clamp(12px,1.5vw,17px);box-shadow:0 .3em .8em rgba(0,0,0,.35)}
 #solo .npcSay::before{content:'';position:absolute;left:-12px;top:40%;border:7px solid transparent;border-right-color:#c89a5a}
+#solo .hs.npc b{bottom:auto;top:-1.75em}#solo .hs[data-so=merc] b{bottom:auto;top:-.3em}#solo .hs[data-so=fs] b{bottom:auto;top:16%}#solo .npcSay{top:auto;bottom:54%}#solo .hs b{pointer-events:auto;cursor:pointer}body.solo-on .dpad,body.solo-on .joy{display:none!important}
+#solo .hs.door b{top:70%;font-size:clamp(14px,2vw,24px);padding:.25em .7em;background:linear-gradient(#ff9a3c,#e0661e);border-color:#ffe0a0;color:#fff;box-shadow:0 3px 0 rgba(80,30,0,.5)}
+#solo .lqb{left:50%}
+@media (max-height:480px){#solo .lqb{bottom:1.2%;gap:1vw}#solo .lqb button{min-height:0;height:34px;padding:0 .75em;font-size:14px}}
 #solo .soTop{position:absolute;left:1.5%;top:2%;display:flex;flex-direction:column;align-items:flex-start;gap:.3em;pointer-events:none}
 #solo .soTop .st{font-size:clamp(18px,3vw,34px);text-shadow:0 3px 0 #3a1e00,0 4px 10px rgba(0,0,0,.6)}
 #solo .soTop .inf{font-size:clamp(11px,1.5vw,16px);background:rgba(40,22,8,.78)}
@@ -3898,7 +3903,7 @@ body.solo-on #joy,body.solo-on .ctrl{display:none!important}
 #solo .grid button.first{background:linear-gradient(#e0782e,#b8521a)!important}
 .plm{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.plm span{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px 8px 3px 3px;font-size:13px}.plm i{font-style:normal}`;document.head.append(css);
 const el=document.createElement('div');el.id='solo';el.hidden=true;el.innerHTML=`
-<div class="lodge" id="lodge"><img class="lp" alt="" src="sprites/lg_bar.webp" style="left:0.00%;top:35.45%;width:17.26%"><img class="lp" alt="" src="sprites/lg_deco_l.webp" style="left:6.85%;top:14.81%;width:7.44%"><img class="lp" alt="" src="sprites/lg_deco_l2.webp" style="left:17.71%;top:29.37%;width:3.72%"><img class="lp" alt="" src="sprites/lg_wreath.webp" style="left:65.18%;top:31.22%;width:3.87%"><img class="lp" alt="" src="sprites/lg_deco_r.webp" style="left:91.96%;top:22.22%;width:5.36%"><img class="lp" alt="" src="sprites/lg_deco_door.webp" style="left:71.13%;top:53.97%;width:4.32%"><img class="lp" alt="" src="sprites/lg_shoes.webp" style="left:93.01%;top:68.52%;width:6.99%"><img class="lp" alt="" src="sprites/lg_rug2.webp" style="left:32.74%;top:83.33%;width:34.97%"><button type="button" class="hs" data-so="merc" style="left:59.52%;top:66.80%;width:11.16%"><img alt="" src="sprites/lg_armchair.webp"><b>🛡️ 용병</b></button><button type="button" class="hs door" data-go="1" style="left:75.15%;top:37.30%;width:12.05%;height:39.15%"><b>🚪 게임 시작</b></button><button type="button" class="hs" data-so="base" style="left:36.16%;top:43.39%;width:16.52%"><img alt="" src="sprites/lg_fire.webp"><b>🔥 기본 능력치</b></button><button type="button" class="hs" data-so="tq" style="left:64.43%;top:41.80%;width:6.40%"><img alt="" src="sprites/lg_board.webp"><b>📋 오늘의 퀘스트</b></button><button type="button" class="hs" data-so="bag" style="left:91.22%;top:39.15%;width:8.78%"><img alt="" src="sprites/lg_coat.webp"><b>🎒 가방</b></button><button type="button" class="hs" data-so="fs" style="left:88.39%;top:50.00%;width:5.65%"><img alt="" src="sprites/lg_skis.webp"><b>🎿 필드 스킬</b></button><button type="button" class="hs" data-so="skill" style="left:37.20%;top:66.14%;width:19.35%"><img alt="" src="sprites/lg_sofa.webp"><b>🛋️ 스킬</b></button><button type="button" class="hs" data-so="deploy" style="left:43.90%;top:77.38%;width:14.14%"><img alt="" src="sprites/lg_table.webp"><b>⚔️ 전장 배치</b></button><button type="button" class="hs npc" id="soNpc" style="left:10.42%;top:53.57%;width:10.27%;height:37.70%"><canvas class="ysA" id="ysA" width="147" height="300"></canvas><b>🛒 아이템 상점 · 윤설</b></button><button type="button" class="hs pc" data-so="char" style="left:22.32%;top:62.17%;width:8.56%;height:29.10%" id="soPc"><canvas class="pcA" id="pcA" width="138" height="260"></canvas><b id="pcName">👤 캐릭 고르기</b></button><div class="lqb"><button type="button" data-q="inv">🎒 인벤</button><button type="button" data-q="bag">👜 가방</button><button type="button" data-q="deploy">⚔️ 전장 투입</button><button type="button" data-q="cv">🧑 캐릭터 보기</button><button type="button" data-q="wh">🏚️ 창고</button><button type="button" data-q="play">⏱ 기록</button></div><div class="npcSay" id="npcSay" hidden></div></div>
+<div class="lodge" id="lodge"><img class="lp" alt="" src="sprites/lg_bar.webp" style="left:0.00%;top:35.45%;width:17.26%"><img class="lp" alt="" src="sprites/lg_deco_l.webp" style="left:6.85%;top:14.81%;width:7.44%"><img class="lp" alt="" src="sprites/lg_deco_l2.webp" style="left:17.71%;top:29.37%;width:3.72%"><img class="lp" alt="" src="sprites/lg_wreath.webp" style="left:65.18%;top:31.22%;width:3.87%"><img class="lp" alt="" src="sprites/lg_deco_r.webp" style="left:91.96%;top:22.22%;width:5.36%"><img class="lp" alt="" src="sprites/lg_deco_door.webp" style="left:71.13%;top:53.97%;width:4.32%"><img class="lp" alt="" src="sprites/lg_shoes.webp" style="left:93.01%;top:68.52%;width:6.99%"><img class="lp" alt="" src="sprites/lg_rug2.webp" style="left:32.74%;top:83.33%;width:34.97%"><button type="button" class="hs" data-so="merc" style="left:59.52%;top:66.80%;width:11.16%"><img alt="" src="sprites/lg_armchair.webp"><b>🛡️ 용병</b></button><button type="button" class="hs door" data-go="1" style="left:75.15%;top:37.30%;width:12.05%;height:39.15%"><b>🚪 게임 시작</b></button><button type="button" class="hs" data-so="base" style="left:36.16%;top:43.39%;width:16.52%"><img alt="" src="sprites/lg_fire.webp"><b>🔥 기본 능력치</b></button><button type="button" class="hs" data-so="tq" style="left:64.43%;top:41.80%;width:6.40%"><img alt="" src="sprites/lg_board.webp"><b>📋 오늘의 퀘스트</b></button><img class="lp" alt="" src="sprites/lg_coat.webp" style="left:91.22%;top:39.15%;width:8.78%"><button type="button" class="hs" data-so="fs" style="left:88.39%;top:50.00%;width:5.65%"><img alt="" src="sprites/lg_skis.webp"><b>🎿 필드 스킬</b></button><button type="button" class="hs" data-so="skill" style="left:37.20%;top:66.14%;width:19.35%"><img alt="" src="sprites/lg_sofa.webp"><b>🛋️ 스킬</b></button><img class="lp" alt="" src="sprites/lg_table.webp" style="left:43.90%;top:77.38%;width:14.14%"><button type="button" class="hs npc" id="soNpc" style="left:10.42%;top:53.57%;width:10.27%;height:37.70%"><canvas class="ysA" id="ysA" width="147" height="300"></canvas><b>🛒 아이템 상점 · 윤설</b></button><button type="button" class="hs pc" data-so="char" style="left:22.32%;top:62.17%;width:8.56%;height:29.10%" id="soPc"><canvas class="pcA" id="pcA" width="138" height="260"></canvas><b id="pcName">👤 캐릭 고르기</b></button><div class="lqb"><button type="button" data-q="inv">🎒 인벤</button><button type="button" data-q="bag">👜 가방</button><button type="button" data-q="deploy">⚔️ 전장 투입</button><button type="button" data-q="cv">🧑 캐릭터 보기</button><button type="button" data-q="wh">🏚️ 창고</button><button type="button" data-q="play">⏱ 기록</button></div><div class="npcSay" id="npcSay" hidden></div></div>
 <div class="soTop"><div class="st">❄️ 눈덩이 디펜스</div><div class="inf" id="soInf"></div></div>
 <div class="go soGoBox"><button type="button" id="soGo"></button><button type="button" class="sm" id="soOne">1층부터</button></div>
 <div class="grid">
@@ -4071,11 +4076,11 @@ function sceneStart(){sbMark('open');playScene(()=>runStart(K,1))}
 const gdv=document.createElement('div');gdv.id='ovGuide';gdv.hidden=true;el.after(gdv);
 {const st=document.createElement('style');st.textContent='#ovGuide{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);z-index:12;pointer-events:none;background:rgba(12,26,58,.92);border:3px solid #ffd45a;border-radius:16px;color:#fff;font:clamp(14px,2.2vw,25px) Jua,sans-serif;padding:.55em 1.1em;text-align:center;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}#ovGuide[hidden]{display:none}#ovGuide b{color:#ffd45a;font-weight:normal}#ovGuide small{display:block;font-size:.68em;color:#bcd6ff;margin-top:.25em}';document.head.append(st)}
 let GD=null;
-function guideTick(dt){if(!S||!RUN||RUN.k!==K||RUN.f!==1||DEMO||sbSeen('guide')||!S.running){if(!gdv.hidden)gdv.hidden=true;return}
+function guideTick(dt){if(!S||!RUN||!el.hidden||RUN.k!==K||RUN.f!==1||DEMO||sbSeen('guide')||!S.running){if(!gdv.hidden)gdv.hidden=true;return}
   if(!GD||GD.S!==S)GD={S,i:0,t:0,row:S.row,n:0,anim:-1};if(S.poster||S.paused){gdv.hidden=true;return}gdv.hidden=false;GD.t+=dt;const T=COARSE;
   if(GD.i===0){const same=S.enemies.some(e=>!e.dying&&e.row===S.row);if(same&&(S.row!==GD.row||GD.t>3.5)){   /* 처음부터 같은 줄이면 잠깐 보여 주고 넘어감 */GD.i=1;GD.t=0;GD.n=0}}
   else if(GD.i===1){if(S.anim>=0&&GD.anim<0)GD.n++;if(GD.n>=3){GD.i=2;GD.t=0}}else if(GD.t>6){sbMark('guide');gdv.hidden=true;return}
-  GD.anim=S.anim;const h=['① <b>'+(T?'왼쪽 조이스틱':'방향키 ↑ ↓')+'</b>로 눈사람과 <b>같은 줄</b>로 가세요<small>같은 줄에 있어야 맞힐 수 있어요</small>','② <b>'+(T?'오른쪽 공격 버튼':'스페이스 키')+'</b>로 눈덩이를 던지세요<small>위쪽 「수동 공격」을 누르면 자동으로 던져요</small>','③ 날아오는 눈덩이도 <b>맞혀서 막을 수</b> 있어요<small>성벽 체력이 0이 되면 져요. 보스를 쓰러뜨리면 다음 층으로!</small>'][GD.i];if(GD.h!==h){GD.h=h;gdv.innerHTML=h}}
+  GD.anim=S.anim;const h=['① <b>'+(T?(CTL==='dpad'?'왼쪽 방향키':'왼쪽 조이스틱'):'방향키 ↑ ↓')+'</b>로 눈사람과 <b>같은 줄</b>로 가세요<small>같은 줄에 있어야 맞힐 수 있어요</small>',ATK==='auto'?'② 눈덩이는 <b>자동으로</b> 던져요<small>같은 줄에 서 있으면 돼요 · 위쪽 「자동 공격」을 누르면 직접 던질 수 있어요</small>':'② <b>'+(T?'오른쪽 공격 버튼':'스페이스 키')+'</b>로 눈덩이를 던지세요<small>위쪽 「수동 공격」을 누르면 자동으로 던져요</small>','③ 날아오는 눈덩이도 <b>맞혀서 막을 수</b> 있어요<small>성벽 체력이 0이 되면 져요. 보스를 쓰러뜨리면 다음 층으로!</small>'][GD.i];if(GD.h!==h){GD.h=h;gdv.innerHTML=h}}
 {const _u=update;update=function(dt){_u(dt);guideTick(dt)}}
 Object.assign(window,{gdGet:()=>GD,playScene,scEnd,STB,SCN,SC});
 // ===================== 막타 연출 (도윤) : 처음 깨는 층의 보스를 쓰러뜨릴 때만 =====================
@@ -4338,7 +4343,7 @@ $('tStart').onclick=()=>{audio();if(!myName)nameUi(playGo);else playGo()};
 /* 눈 내리기 (움직임 줄이기 설정이면 멈춤) */
 let snOn=false;function snowGo(){if(snOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;snOn=true;const c=tov.querySelector('.sn'),g=c.getContext('2d'),P=Array.from({length:70},()=>[Math.random()*640,Math.random()*360,.4+Math.random()]);let l=0;const f=n=>{if(tov.hidden){snOn=false;return}requestAnimationFrame(f);if(n-l<32)return;const d=Math.min(.1,(n-l)/1000);l=n;g.clearRect(0,0,640,360);g.fillStyle='#fff';for(const p of P){p[1]+=d*34*p[2];p[0]+=Math.sin(n/1400+p[2]*9)*d*14;if(p[1]>364){p[1]=-4;p[0]=Math.random()*640}g.globalAlpha=.35+.5*p[2]/1.4;g.beginPath();g.arc(p[0],p[1],1.9*p[2],0,7);g.fill()}};requestAnimationFrame(f)}
 meInfo();snowGo();
-const NPC_LINES=['새 장갑 들어왔어! 구경하고 가.','물약 챙겼어? 위험할 때 자동으로 마셔져.','몹이 떨어뜨린 공은 건틀렛 소켓에 끼워 봐!','어서 와! 몸 좀 녹이고 가.','용병이 필요하면 언제든 말해!','오늘은 몇 층까지 갈 거야?','벽난로 앞에서 능력치를 올려 봐.','게시판에 오늘의 퀘스트가 붙어 있어.','전장 배치는 작전 테이블에서 해!','무사히 돌아왔구나. 수고했어!'];
+const NPC_LINES=['새 장갑 들어왔어! 구경하고 가.','물약 챙겼어? 위험할 때 자동으로 마셔져.','몹이 떨어뜨린 공은 건틀렛 소켓에 끼워 봐!','어서 와! 몸 좀 녹이고 가.','용병이 필요하면 언제든 말해!','오늘은 몇 층까지 갈 거야?','벽난로 앞에서 능력치를 올려 봐.','게시판에 오늘의 퀘스트가 붙어 있어.','용병은 아래 ⚔️ 전장 투입에서 내보내 줘!','무사히 돌아왔구나. 수고했어!'];
 let npcT=null,ysF=0;
 // ===================== 아이템 상점 (윤설) =====================
 const GEAR=[
