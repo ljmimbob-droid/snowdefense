@@ -1854,7 +1854,7 @@ function renderSkill(){
     const lr=isLearned(k,x.id),sp=PROG.sp||0;
     const lv=skLv(k,x.id),uc=skUpCost(lv);
     return '<div class="skrow'+(x.soon?' soon':'')+(x.leg?' leg':'')+'"><div><div class="n">'+skImg(x.id,'fsi')+x.n+(x.leg?'<i class="legt">전설</i>':'')+(lv?' <b class="sklv">Lv '+lv+'</b>':'')+'<em>'+(x.soon?'준비 중':'쿨타임 '+(x.cdl?x.cdl(lv||1):x.cd)+'초'+(lr?'':' · 스탯 '+x.sp+'개로 익히기'))+'</em></div><div class="d">'+x.d+
-      (x.fx&&!x.soon?'<br><b class="fb">'+(lv>=SK_MAX?'지금: '+x.fx(lv)+' · 최대 레벨! 더 키우기는 스킬 지도에서 (준비 중)':lv?'지금: '+x.fx(lv)+' → 다음 Lv '+(lv+1)+': '+x.fx(lv+1):'Lv 1: '+x.fx(1))+'</b>':'')+(x.soon?'':'<br><span class="skmap">🗺️ 스킬 지도 (스킬 속 스킬) · 준비 중</span>')+'</div></div>'+
+      (x.fx&&!x.soon?'<br><b class="fb">'+(lv>=SK_MAX?'지금: '+x.fx(lv)+' · 최대 레벨!':lv?'지금: '+x.fx(lv)+' → 다음 Lv '+(lv+1)+': '+x.fx(lv+1):'Lv 1: '+x.fx(1))+'</b>':'')+'</div></div>'+
       (x.soon?'<button type="button" disabled>준비 중</button>':lr?'<div class="skbtns"><button type="button" data-id="'+x.id+'">'+(on?'해제':'장착')+'</button>'+(lv>=SK_MAX?'<button type="button" disabled>최대 Lv '+SK_MAX+'</button>':'<button type="button" class="bsp" data-skup="'+x.id+'"'+(sp<uc?' disabled':'')+'>Lv '+(lv+1)+' · 스탯 '+uc+'</button>')+'</div>':'<button type="button" class="bsp" data-learn="'+x.id+'"'+(sp<x.sp?' disabled':'')+'>익히기 · 스탯 '+x.sp+'</button>')+'</div>'}).join('')
     :'<p>'+CHAR_NAME[k]+'의 스킬은 준비 중이에요.</p>';
 }
@@ -4902,6 +4902,27 @@ function draw(){const im=limg('snf_ball'),q=im.width/4;for(const b of S.snf.slic
 {const _r=render;render=function(){_r();if(S&&S.snf&&S.snf.length&&!S.poster){const k=cv.width/W;ctx.save();ctx.setTransform(k,0,0,k,0,0);try{draw()}catch(e){}ctx.restore()}}}
 {const _b=buildSkillBar;buildSkillBar=function(){_b();if(equipOf(charKey).includes('snowfall'))sfPre()}}
 {const st=document.createElement('style');st.textContent='.skrow.leg{background:linear-gradient(100deg,rgba(255,196,70,.28),rgba(90,150,255,.22));border:2px solid #ffcf5a}.skrow.leg .n{color:#ffe9a8}.legt{font-style:normal;font-size:12px;background:linear-gradient(#ffd75e,#e08a1a);color:#4a2600;border-radius:6px;padding:1px 7px;margin:0 6px}.sk:has(img[src*=sk_snowfall]){border-color:#ffd75e;box-shadow:0 0 10px rgba(255,205,90,.85),0 3px 0 #263d7a}';document.head.append(st)}
+}
+// ===================== 오늘의 퀘스트: 매일 7개 · 스탯은 날마다 3~5개 =====================
+{const pick=(A,n)=>{A=A.slice();const R=[];while(n-->0&&A.length)R.push(A.splice(Math.random()*A.length|0,1)[0]);return R};
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function make(){const top=stData(K).top||0,n=Math.min(RUN_MAX,top+1),coin=m=>Math.round((400*n+600)*m/100)*100,kills=Math.max(15,Math.min(200,Math.round(5*(n+1)/5)*5)),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const c=ri(2,5),b=ri(2,4),s=ri(2,4)*5,m=ri(3,8),u=ri(1,3),k=ri(2,3);
+  const P=[{kind:'boss',goal:b,t:'보스 '+b+'번 쓰러뜨리기'},{kind:'play',goal:m*60,t:'전투 '+m+'분 하기'},{kind:'castle',goal:2,t:'성벽 체력 80% 이상으로 2층 깨기'},{kind:'streak',goal:k,t:'지지 않고 '+k+'층 연달아 깨기'},{kind:'base',goal:u,t:'기본 능력치 '+u+'번 올리기'}];
+  if(equipOf(charKey).length)P.push({kind:'skill',goal:s,t:'스킬 '+s+'번 쓰기'});
+  const A=[{kind:'clear',goal:c,t:'아무 층이나 '+c+'번 깨기'},{kind:'kill',goal:kills,t:'몹 '+kills+'마리 처치'},...pick(P,4)],z=Math.random(),sp=z<.4?3:z<.75?4:5;   /* 40% 3개 · 35% 4개 · 25% 5개 */
+  const G=new Set(pick(A,sp)),rest=A.filter(q=>!G.has(q)),mp=pick(rest,1)[0];for(const q of A)q.rw=G.has(q)?{sp:1}:q===mp?{mpc:2}:{coin:coin(1)};
+  const L=[{kind:'reach',gt:3,goal:n,t:'눈덩이 디펜스 '+n+'층 깨기',rw:{coin:coin(2)}},...A];for(const q of L)q.p=0;return {d:dKey(),v:2,sp,L}}
+tqGet=function(){if(!PROG)return null;if(!PROG.tq||PROG.tq.d!==dKey()||PROG.tq.v!==2){PROG.tq=make();saveProg()}return PROG.tq};
+tqEv=function(kind,gt,v){const T=tqGet();if(!T)return;for(const q of T.L){if(q.got||q.kind!==kind)continue;if(kind==='reach'){if(q.gt===gt)q.p=Math.max(q.p,v)}else if(kind==='streak')q.p=Math.min(q.goal,Math.max(q.p,v));else q.p=Math.min(q.goal,q.p+(v||1))}};
+openTQ=function(){const T=tqGet(),got=T.L.reduce((a,q)=>a+(q.got&&q.rw.sp||0),0);$('ovTQ').querySelector('.fsnote').innerHTML='⭐ 오늘 받을 수 있는 스탯 <b style="color:#ffd75e">'+T.sp+'개</b> (받은 것 '+got+'개) · 퀘스트와 스탯 수는 매일 바뀌어요';
+  $('tqList').innerHTML=T.L.map((q,i)=>{const ok=tqDone(q),p=Math.min(q.p,q.goal),rw=Object.entries(q.rw).map(([k,x])=>k==='coin'?'🪙 '+x.toLocaleString():k==='sp'?'<b style="color:#ffd75e">⭐ 스탯 '+x+'</b>':'🧩 용병 조각 '+x).join(' + ');
+    return '<div class="hitem"><div class="hbar rk tq'+(q.got?' got':ok?' ok':'')+'"><b>'+q.t+'<small>'+rw+'</small></b><span>'+(q.kind==='reach'?p+'층 / '+q.goal+'층':q.kind==='play'?mmss(p)+' / '+mmss(q.goal):p+' / '+q.goal)+'</span>'+(q.got?'<em>완료 ✓</em>':ok?'<button type="button" data-tq="'+i+'">받기</button>':'')+'</div></div>'}).join('');$('ovTQ').hidden=false};
+{const _k=kill;kill=function(e){_k(e);if(e.boss)tqEv('boss')}}
+{const _u=useSkill;useSkill=function(i){const id=equipOf(charKey)[i],c=id&&S&&S.skCd[id]||0;_u(i);if(id&&S&&(S.skCd[id]||0)>c)tqEv('skill')}}
+{const _b=hubBuy;hubBuy=function(a,p,g){const r=_b(a,p,g);if(r&&String(a).startsWith('b:'))tqEv('base');return r}}
+{const _r=runFloorClear;runFloorClear=function(){if(RUN){RUN.stk=(RUN.stk||0)+1;tqEv('streak',0,RUN.stk);if(S&&S.castle>=S.castleMax*.8)tqEv('castle')}return _r()}}
+{let a=0;const _u=update;update=function(dt){_u(dt);if(S&&S.running&&!S.paused&&!S.poster){a+=dt;if(a>=1){tqEv('play',0,Math.floor(a));a%=1}}}}
 }
 {const h=document.querySelector('#ovHub .big');if(h)h.textContent='✨ 스킬 관리'}document.title='눈덩이 디펜스';
 })();
