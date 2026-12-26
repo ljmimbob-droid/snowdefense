@@ -3518,7 +3518,7 @@ function toast(title,text){const t=$('vToast');t.innerHTML='';const b=document.c
 // ---- 이야기 NPC와 스테이지 이야기 (임시 대사: 대본 작업 때 바꿀 예정) ----
 const CAST={
   doyun:{n:'도윤',r:'주인공',img:'dl_doyun'},
-  doyun_s:{n:'도윤',r:'주인공',img:'dl_doyun_surprised',alt:1},
+  doyun_s:{n:'도윤',r:'주인공',img:'dl_doyun',alt:1},
   doyun_r:{n:'도윤',r:'주인공',img:'dl_doyun_resolve',alt:1},
   harin:{n:'하린',r:'도윤의 소꿉친구',img:'dl_harin'},
   harin_h:{n:'하린',r:'도윤의 소꿉친구',img:'dl_harin_happy',alt:1},
@@ -4302,7 +4302,7 @@ el.parentElement.append(tov);
 #ovTitle .vw{width:100%;aspect-ratio:16/9;border:0;background:#000;border-radius:1.6cqh;display:block}#ovTitle .bx .pn{background:none;color:inherit;padding:0;font-size:3.6cqh}#ovTitle .bx .dv i{color:#fff;flex-basis:10cqh}
 @container (max-aspect-ratio:3/2){#ovTitle .nt{display:none}#ovTitle .lt .b{font-size:3cqw;white-space:nowrap}#ovTitle .lt .b.go{font-size:3.5cqw}}@container (max-height:470px){#ovTitle .rt{display:none}#ovTitle .hero{left:31%}#ovTitle .lt{width:30cqw;top:24cqh;gap:2.6cqh}#ovTitle .me{font-size:4.4cqh}#ovTitle .me small{font-size:3.2cqh}#ovTitle .b{font-size:5.4cqh}#ovTitle .b.go{font-size:6.6cqh}#ovTitle .b.go small{font-size:3.6cqh}#ovTitle .mb{position:absolute;right:2.6cqw;top:26cqh;width:25cqw;display:flex;flex-direction:column;gap:3cqh}#ovTitle .tset{font-size:3.4cqh}#ovTitle .nt{display:none}#ovTitle .bx{width:80cqw;font-size:4.4cqh}#ovTitle .bx h2{font-size:6cqh}#ovTitle .tabs button{font-size:4.6cqh}#ovTitle .ex,#ovTitle .fm small,#ovTitle .fm .er{font-size:3.7cqh}#ovTitle .bx .pn{font-size:4.6cqh}#ovTitle .x{width:10cqh;height:10cqh;font-size:5cqh}#ovTitle .bx.v{width:auto}#ovTitle .bx.v .vw{height:70cqh;width:auto}#ovTitle .rk{max-height:42cqh}}`;document.head.append(st)}
 for(const id of ['ctlSel','atkSel']){const n=$(id);if(n)$('tSet').append(n)}
-const SITE=Object.assign({ver:'',notice:'',youtube:'',youtubeTitle:'',dev:[]},window.SITE||{}),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SITE=Object.assign({ver:'',notice:'',youtube:'',youtubeTitle:'',dev:[],rankOpen:20,devTop:0},window.SITE||{}),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 $('tVer').textContent=SITE.ver;$('tVer').hidden=!SITE.ver;$('tNote').textContent=SITE.notice;
 const devH='<h2>📢 개발 현황</h2><ul class="dv">'+SITE.dev.map(d=>'<li><i class="'+(d.s==='완료'?'d':d.s==='작업 중'?'w':'')+'">'+esc(d.s)+'</i><span>'+esc(d.t)+'</span></li>').join('')+'</ul>';$('tDev').innerHTML=devH;
 /* 유튜브: 주소에서 영상 번호만 꺼냄 · 누를 때만 불러옴 */
@@ -4339,13 +4339,45 @@ async function rankLoad(k){const c=rkC[k];if(c&&Date.now()-c.t<60000)return c.L;
   const L=j.filter(x=>x.document).map(x=>{const f=x.document.fields||{},iv=q=>+(q&&q.integerValue)||0;return {n:String(f.n&&f.n.stringValue||'?'),top:iv(f.top),lv:iv(f.lv),me:x.document.name.split('/').pop()===fbS.u}});rkC[k]={t:Date.now(),L};return L}
 /* 하츄에게 보내 주면 원인을 알 수 있게 짧은 이유도 보여 줌 */
 const rkWhy=m=>/abort|fetch|network/i.test(m)?'인터넷 연결을 확인해 주세요.':/OPERATION_NOT_ALLOWED|ADMIN_ONLY|CONFIGURATION_NOT_FOUND/.test(m)?'익명 로그인이 아직 꺼져 있어요.':/API key/i.test(m)?'연결 주소(apiKey)가 맞지 않아요.':/has not been used|does not exist|NOT_FOUND/i.test(m)?'순위 저장소가 아직 없어요.':/permission/i.test(m)?'저장소 규칙이 아직 맞지 않아요.':/quota|RESOURCE_EXHAUSTED/i.test(m)?'오늘 순위를 볼 수 있는 횟수를 다 썼어요. 내일 다시 나와요.':'잠시 뒤에 다시 눌러 주세요.';
-let rkN=0;async function rankUi(k){k=k||'top';const no=++rkN,H='<h2>🏆 순위</h2><div class="tabs"><button type="button" data-k="top" class="'+(k==='top'?'on':'')+'">층 순위</button><button type="button" data-k="lv" class="'+(k==='lv'?'on':'')+'">레벨 순위</button></div>',tab=()=>{for(const b of $('mdB').querySelectorAll('.tabs button'))b.onclick=()=>{audio();rankUi(b.dataset.k)}},alive=()=>no===rkN&&!$('tMd').hidden&&$('mdB').querySelector('.tabs');
-  mdOpen(H+'<p class="ex">순위를 불러오는 중이에요…</p>');tab();const r=myRec(),pl=r.top>0;await rankSend();let L;try{L=(await rankLoad(k)).slice()}catch(e){if(alive()){const m=String(e&&e.message||e);mdOpen(H+'<p class="ex">순위를 불러오지 못했어요. '+rkWhy(m)+'</p><small style="text-align:center;opacity:.7;word-break:break-all">'+esc(m).slice(0,140)+'</small>');tab()}return}
-  if(!alive())return;L.sort((a,b)=>b[k]-a[k]||(k==='top'?b.lv-a.lv:b.top-a.top));const u=x=>k==='top'?x.top+'층':'Lv '+x.lv,md=['🥇','🥈','🥉'],row=(x,i,c)=>'<div class="'+c+'"><u>'+(i<0?'-':md[i]||(i+1))+'</u><span>'+esc(x.n)+(x.me?' (나)':'')+'</span><b>'+u(x)+'</b></div>',mi=L.findIndex(x=>x.me);
-  mdOpen(H+(L.length?'<div class="rk">'+L.map((x,i)=>row(x,i,x.me?'mi':'')).join('')+'</div>':'<p class="ex">아직 아무도 없어요. 첫 번째가 되어 보세요!</p>')+(!pl?'<p class="ex">1층을 깨면 순위에 올라가요.</p>':rkErr?'<p class="ex">내 기록을 아직 못 올렸어요. '+rkWhy(rkErr)+'</p>':row(mi<0?{n:myName||'나',top:r.top,lv:r.lv,me:1}:L[mi],mi,'rm')));tab()}
+/* ---- 도전 상대: 게임 속 캐릭터의 기록. 진짜 사람이 아니라서 등수를 붙이지 않고, 화면에도 '게임 캐릭터'라고 적음 ----
+   f 기록 층 · see 이 층을 깨기 전에는 ??? (만나기 전에 이름이 드러나지 않게) */
+const RV=[{n:'태구',f:8,img:'dl_taegu'},{n:'하린',f:18,img:'dl_harin'},{n:'새봄',f:35,img:'dl_saebom'},{n:'무진',f:70,img:'dl_mujin',see:100},{n:'너도',f:120,img:'dl_neodoh',see:20},{n:'무연',f:200,img:'dl_muyeon'}];
+{const d=Math.floor(+SITE.devTop||0);if(d>0)RV.push({n:'하츄',f:d,dev:1});RV.sort((a,b)=>a.f-b.f)}
+const rvNm=(q,top)=>q.see&&top<q.see?'???':q.n,rvNext=top=>RV.find(q=>q.f>top),RK_OPEN=Math.max(1,Math.min(50,+SITE.rankOpen||20));
+function rvHtml(){const r=myRec(),top=r.top,nx=rvNext(top),pv=RV.filter(q=>q.f<=top).pop(),L=RV.map(q=>({q,f:q.f}));L.push({me:1,f:top+.5});L.sort((a,b)=>b.f-a.f);
+  const h=nx?'<div class="rvn"><b>다음 상대: '+rvNm(nx,top)+' · '+(nx.f-top)+'층 남았어요</b><span class="bar"><i style="width:'+Math.max(3,Math.round((top-(pv?pv.f:0))/(nx.f-(pv?pv.f:0))*100))+'%"></i></span></div>':'<div class="rvn"><b>🎉 모든 상대의 기록을 깼어요!</b></div>';
+  return h+'<div class="rk rv">'+L.map(({q,me})=>me?'<div class="mi"><em>⛄</em><span>'+(myName?esc(myName)+' (나)':'나')+'</span><b>'+(top?top+'층':'시작 전')+'</b></div>':'<div class="'+(q===nx?'nx':q.f<=top?'ok':'')+'"><em>'+(q.dev?'🛠️':'<img alt="" class="'+(rvNm(q,top)==='???'?'q':'')+'" src="sprites/'+q.img+'.webp">')+'</em><span>'+rvNm(q,top)+'<small>'+(q.dev?'개발자의 진짜 기록':'게임 캐릭터')+'</small></span><b>'+(q.f<=top?'✅ ':'')+q.f+'층</b></div>').join('')+'</div>'}
+/* 진짜 순위는 RK_OPEN 명이 모이면 저절로 열림. 기록은 그 전에도 계속 저장됨 */
+let rkN=0;async function rankUi(k){const no=++rkN,alive=()=>no===rkN&&!$('tMd').hidden&&$('mdB').querySelector('.rkh');let open=false;
+  const show=(b,note)=>{const T=[['rv','도전 상대'],['top','층 순위'],['lv','레벨 순위']],c=k||'rv';mdOpen('<h2 class="rkh">'+(open?'🏆 순위':'🏁 도전 상대')+'</h2>'+(open?'<div class="tabs">'+T.map(t=>'<button type="button" data-k="'+t[0]+'" class="'+(c===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>':'')+b+(note?'<p class="ex">'+note+'</p>':''));
+    const m=$('mdB').querySelector('.rv .mi');if(m){const p=m.parentElement;p.scrollTop=m.offsetTop-p.offsetTop-p.clientHeight/2+m.offsetHeight/2}
+    for(const q of $('mdB').querySelectorAll('.tabs button'))q.onclick=()=>{audio();rankUi(q.dataset.k)}};
+  const wait='🔒 플레이어가 '+RK_OPEN+'명 모이면 진짜 순위표가 열려요!';
+  if(k==='top'||k==='lv'){open=true;show('<p class="ex">순위를 불러오는 중이에요…</p>')}else show(rvHtml(),wait);
+  const r=myRec();await rankSend();let L;const q=k==='lv'?'lv':'top';
+  try{L=(await rankLoad('top')).slice();if(L.length<RK_OPEN){if(alive()&&(k==='top'||k==='lv')){open=false;k='';show(rvHtml(),wait)}return}if(q==='lv')L=(await rankLoad('lv')).slice()}
+  catch(e){if(alive()&&(k==='top'||k==='lv')){const m=String(e&&e.message||e);show('<p class="ex">순위를 불러오지 못했어요. '+rkWhy(m)+'</p><small style="text-align:center;opacity:.7;word-break:break-all">'+esc(m).slice(0,140)+'</small>')}return}
+  if(!alive())return;open=true;if(k==='rv'){show(rvHtml());return}k=q;
+  L.sort((a,b)=>b[q]-a[q]||(q==='top'?b.lv-a.lv:b.top-a.top));const u=x=>q==='top'?x.top+'층':'Lv '+x.lv,md=['🥇','🥈','🥉'],row=(x,i,c)=>'<div class="'+c+'"><u>'+(i<0?'-':md[i]||(i+1))+'</u><span>'+esc(x.n)+(x.me?' (나)':'')+'</span><b>'+u(x)+'</b></div>',mi=L.findIndex(x=>x.me);
+  show('<div class="rk">'+L.map((x,i)=>row(x,i,x.me?'mi':'')).join('')+'</div>'+(!(r.top>0)?'<p class="ex">1층을 깨면 순위에 올라가요.</p>':rkErr?'<p class="ex">내 기록을 아직 못 올렸어요. '+rkWhy(rkErr)+'</p>':row(mi<0?{n:myName||'나',top:r.top,lv:r.lv,me:1}:L[mi],mi,'rm')))}
+/* 층을 처음 깼을 때 결과 창에 한 줄: 기록을 깬 상대, 다음 상대까지 남은 층 */
+{const n=document.createElement('p');n.id='runRv';n.hidden=true;n.style.cssText='color:#ffe14a;margin:.2em 0 .6em';$('runS').after(n);
+const _rc=runFloorClear;runFloorClear=function(){const f=RUN&&RUN.k===K?RUN.f:0,old=f?stData(K).top||0:0;n.hidden=true;const x=_rc.apply(this,arguments);if(f>old&&SAVE_KEY===SK_PLAY){const w=RV.filter(q=>q.f>old&&q.f<=f),nx=rvNext(f),A=[];if(w.length)A.push('🎉 '+w.map(q=>rvNm(q,f)+(q.dev?'(개발자)':'')).join(', ')+'의 기록 '+w[w.length-1].f+'층을 깼어요!');if(nx)A.push('🏁 다음 상대 '+rvNm(nx,f)+'까지 '+(nx.f-f)+'층');n.textContent=A.join(' · ');n.hidden=!A.length;if(f===1)vsSend()}return x}}
+/* ---- 방문자 수: 날짜마다 숫자만 1씩 더함 (이름, 기기 정보는 보내지 않음) ----
+   visit 그날 온 기기 · first 처음 온 기기 · start 처음으로 게임 시작 · clear1 처음으로 1층 깸
+   주소 뒤에 ?me=1 을 붙여 한 번 열면 그 기기는 세지 않음 (?me=0 이면 다시 셈) */
+const VSK='snowball_play_vs';let vsB=false,vsAgain=false,vsGo=false;
+async function vsSend(){if(!FBC.projectId||location.hostname!=='ljmimbob-droid.github.io'||/bot|crawl|spider|slurp|yeti\//i.test(navigator.userAgent))return;if(vsB){vsAgain=true;return}
+  let v={},keep=()=>{};try{v=JSON.parse(localStorage.getItem(VSK)||'{}')||{};keep=()=>localStorage.setItem(VSK,JSON.stringify(v));keep()}catch(e){return}   /* 저장이 안 되는 기기는 겹쳐 셀 수 있어서 뺌 */
+  if(v.me)return;const r=myRec();if(!v.d&&(r.top>0||r.lv>1)){v.first=v.start=1;if(r.top>0)v.clear1=1;keep()}   /* 세기 전부터 하던 사람 */
+  const d=new Date(Date.now()+324e5).toISOString().slice(0,10),A=[];if(v.d!==d)A.push('visit');if(!v.first)A.push('first');if(!v.start&&vsGo)A.push('start');if(!v.clear1&&r.top>0)A.push('clear1');if(!A.length)return;
+  vsB=true;try{await fbCall(FS_URL+':commit',{writes:[{transform:{document:FS_URL.split('/v1/')[1]+'/visits/'+d,fieldTransforms:A.map(k=>({fieldPath:k,increment:{integerValue:'1'}}))}}]});for(const k of A)if(k==='visit')v.d=d;else v[k]=1;keep()}catch(e){}finally{vsB=false;if(vsAgain){vsAgain=false;vsSend()}}}
+{const m=/[?&]me=([01])/.exec(location.search);if(m)try{const v=JSON.parse(localStorage.getItem(VSK)||'{}')||{};v.me=+m[1];localStorage.setItem(VSK,JSON.stringify(v));setTimeout(()=>{$('tNote').textContent=v.me?'이 기기는 방문자 수에서 빠집니다.':'이 기기도 방문자 수에 셉니다.'},50)}catch(e){}
+setTimeout(()=>{if(document.visibilityState==='visible')vsSend();else document.addEventListener('visibilitychange',()=>vsSend(),{once:true})},1500)}
 {const _rc=runFloorClear;runFloorClear=function(){const x=_rc.apply(this,arguments);setTimeout(rankSend,1500);return x}}
 {const _sh=soloShow;soloShow=function(){const x=_sh.apply(this,arguments);setTimeout(rankSend,800);return x}}
 $('tRank').onclick=()=>{audio();rankUi()};
+{const st=document.createElement('style');st.textContent='#ovTitle .rv em{flex:0 0 7cqh;height:7cqh;border-radius:50%;overflow:hidden;background:#cfe0f8;font-style:normal;font-size:4.4cqh;display:grid;place-items:center}#ovTitle .rv em img{width:7cqh;height:7cqh;object-fit:cover;object-position:50% 0;display:block}#ovTitle .rv em img.q{filter:brightness(0) opacity(.75)}#ovTitle .rv div{padding:.7cqh 2cqh}#ovTitle .rv small{margin-left:.7em;font-size:.72em;color:#5a6f9c}#ovTitle .rv .ok{opacity:.62}#ovTitle .rv .nx{background:#dff0ff;box-shadow:inset 0 0 0 .4cqh #2f68c8}#ovTitle .rvn{display:flex;flex-direction:column;gap:1cqh;text-align:center;font-size:3.4cqh}#ovTitle .rvn .bar{height:2cqh;border-radius:9cqh;background:#d3def1;overflow:hidden}#ovTitle .rvn .bar i{display:block;height:100%;background:#f07a24;border-radius:9cqh}@container (max-height:470px){#ovTitle .rvn{font-size:4.6cqh}#ovTitle .rv em{flex-basis:9cqh;height:9cqh}#ovTitle .rv em img{width:9cqh;height:9cqh}}';document.head.append(st)}
 /* 전체 화면 (아이폰처럼 안 되는 기기에서는 버튼을 숨김) */
 const fsEl=document.documentElement;function goFull(t){try{if(document.fullscreenElement){if(t)document.exitFullscreen();return}fsEl.requestFullscreen&&fsEl.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
 $('tFull').hidden=!fsEl.requestFullscreen;$('tFull').onclick=()=>goFull(true);
@@ -4368,7 +4400,7 @@ function showTitle(){LAVA.force=null;try{$('ovMode').hidden=true;dov.hidden=true
 function tErr(e){const b=$('tErr');b.hidden=false;b.textContent='오류가 났어요. 새로고침해 주세요.\n'+(e&&e.message||e)}
 window.showTitle=showTitle;openMode=showTitle;
 function playGo(){audio();if(COARSE&&!INST)goFull();LAVA.force=null;try{SAVE_KEY=SK_PLAY;loadProg();tov.hidden=true;enterGame(false)}catch(e){tov.hidden=false;tErr(e)}}
-$('tStart').onclick=()=>{audio();if(!myName)nameUi(playGo);else playGo()};
+$('tStart').onclick=()=>{audio();const go=()=>{vsGo=true;vsSend();playGo()};if(!myName)nameUi(go);else go()};
 /* 눈 내리기 (움직임 줄이기 설정이면 멈춤) */
 let snOn=false;function snowGo(){if(snOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;snOn=true;const c=tov.querySelector('.sn'),g=c.getContext('2d'),P=Array.from({length:70},()=>[Math.random()*640,Math.random()*360,.4+Math.random()]);let l=0;const f=n=>{if(tov.hidden){snOn=false;return}requestAnimationFrame(f);if(n-l<32)return;const d=Math.min(.1,(n-l)/1000);l=n;g.clearRect(0,0,640,360);g.fillStyle='#fff';for(const p of P){p[1]+=d*34*p[2];p[0]+=Math.sin(n/1400+p[2]*9)*d*14;if(p[1]>364){p[1]=-4;p[0]=Math.random()*640}g.globalAlpha=.35+.5*p[2]/1.4;g.beginPath();g.arc(p[0],p[1],1.9*p[2],0,7);g.fill()}};requestAnimationFrame(f)}
 meInfo();snowGo();
@@ -5043,7 +5075,7 @@ SPR.d2_hit=SPR.boy_hit;PC_IDLE.boy2=[24,200];
 const COST=100000,F2=30,L2=20,on=()=>!!(PROG&&PROG.d2),top=()=>stData(K).top||0;
 window.d2On=on;window.pcKey=k=>k==='boy'&&on()?'boy2':PC_IDLE[k]?k:'boy';
 window.d2Apply=()=>{const w=on()?B2:B0;if(on())for(const n of ['d2_throw','d2_hit'])if(!IMG[n])IMG[n]=limg(n);if(CHARS.boy.sheet!==w.sheet)Object.assign(CHARS.boy,w)};
-const FC={doyun:['dl_doyun','dl_doyun2'],doyun_s:['dl_doyun_surprised','dl_doyun2_surprised'],doyun_r:['dl_doyun_resolve','dl_doyun2_resolve']};{const _a=window.d2Apply;window.d2Apply=()=>{_a();const i=on()?1:0;for(const k in FC)if(CAST[k])CAST[k].img=FC[k][i]}}
+const FC={doyun:['dl_doyun','dl_doyun2'],doyun_s:['dl_doyun','dl_doyun2_surprised'],doyun_r:['dl_doyun_resolve','dl_doyun2_resolve']};{const _a=window.d2Apply;window.d2Apply=()=>{_a();const i=on()?1:0;for(const k in FC)if(CAST[k])CAST[k].img=FC[k][i]}}
 const need=()=>[[top()>=F2,F2+'층 깨기','지금 '+top()+'층'],[charP('boy').lv>=L2,'도윤 Lv '+L2,'지금 Lv '+charP('boy').lv],[(PROG.coins||0)>=COST,'🪙 '+COST.toLocaleString(),'지금 '+(PROG.coins||0).toLocaleString()]];
 const can=()=>!on()&&(DEMO||need().every(q=>q[0]));
 window.d2Html=k=>k!=='boy'?'':on()?'<div class="cvg d2b"><div class="cvt">⭐⭐ 도윤 2성</div><div class="cvl">공격력 <b>+30%</b> · 체력 <b>+20%</b> 적용 중</div></div>'
@@ -5250,6 +5282,49 @@ Object.assign(ST_R,{50:[['saebom','정말… 이겼네요. 다들 무사해요. 
   150:[['luna','흥, 구해 달라고 한 적 없거든요. …그래도, 고마워요.'],['harin','언니는 무연의 제자였어요?'],['luna','예전에는요. 봄을 없애려는 걸 알고 막으려다 갇혔어요.'],['luna','무연의 힘은 검은 눈송이에 모여 있어요. 그걸 깨면 이길 수 있어요.'],['doyun_r','좋은 걸 알려 줬어. 같이 끝내러 가자!']],
   200:[['muyeon_a','어째서… 영원한 겨울이, 이런 아이들에게…!'],['nar','검은 눈송이가 깨지고, 갇혀 있던 따뜻한 바람이 성 안을 가득 채웁니다.'],['gaon','오래 기다렸어. 숲이 너희 발소리를 듣고 있었단다.'],['gaon','나는 가온. 이제 봄을 부를 수 있어. 너희 덕분이야.'],['harin_h','도윤아, 봐! 눈 사이로 꽃이 피고 있어!'],['taegu','그날 저녁 내기, 아직 안 잊었지?'],['doyun','당연하지. 다 같이 집에 가자!']]});
 Object.assign(ST_T,{41:'눈 덮인 철길',43:'초록 십자가',45:'왕관 눈사람',48:'초록 방울 모자',50:'도망가지 않는 아이',53:'차가운 손',55:'돌아온 예띠',58:'기차 소리',60:'은성시로 가는 열차',200:'봄'})}
+// ===================== 이야기 61~120층 (2챕터 은성시) =====================
+/* 구출 대사(ST_R)가 나오는 100층에는 STA 를 넣지 않음 (서로 덮어씀) · 69층 깬 뒤 대사는 혼돈의 방이 있어도 없어도 이어지게 씀 */
+Object.assign(CAST,{muv:{n:'무연의 목소리',img:'dl_muyeon',alt:1,dark:1,h:'94%'}});
+Object.assign(STB,{
+  61:[['nar','산악열차가 은성시 역에 멈춥니다. 버스도, 신호등도, 백화점도 모두 눈 속에 멈춰 있습니다.'],['taegu_sc','여기가 은성시야? 불 켜진 창문은 있는데… 사람이 하나도 안 보여.'],['saebom_s','이렇게 큰 도시가 이렇게 조용하다니… 이상해요.'],['muv','어서 오너라, 꼬마들아. 제 발로 여기까지 온 아이들은 너희가 처음이구나.'],['manbok_s','이 목소리… 무연이다!'],['doyun_r','어디 있어! 마을 사람들을 돌려줘!'],['muv','추위가 무섭지 않은 모양이군. 그럼 이 도시의 겨울을 맛보거라.']],
+  63:[['nar','붕어빵 수레가 눈에 반쯤 파묻혀 있습니다.'],['taegu_sc','안 돼! 붕어빵이 돌처럼 얼었어!'],['saebom','드시면 안 돼요, 태구 군. 이가 부러져요.'],['harin','봄이 오면 내가 따뜻한 걸로 사 줄게.'],['taegu','약속했다? 두 개!'],['doyun','수레 옆에 발자국이 있어. 다들 같은 쪽으로 걸어갔어.']],
+  65:[['nar','백화점 앞 광장에서 표식 달린 예띠가 천천히 몸을 일으킵니다.'],['manbok_s','표식이 전보다 깊구나. 성에 가까워질수록 무연의 힘도 강해지는 게야.'],['doyun_r','그래도 방법은 같아요. 풀어 주면 되죠!']],
+  68:[['nar','지하도 벽에 분필 글씨가 남아 있습니다. "추우면 이쪽으로. 내가 지킨다."'],['saebom','누가 사람들을 숨겨 줬나 봐요. 담요도 가지런히 개어 놨어요.'],['taegu','글씨 옆에 칼자국도 있어. 얼음을 두부처럼 잘랐어!'],['harin_sc','잠깐만… 누가 우리를 보고 있어. 아주 높은 곳에서.']],
+  69:[['muv','끈질긴 꼬마로구나. 네 마음이 얼마나 버티는지, 내가 시험해 보마.'],['doyun','시험 같은 건 필요 없어!'],['manbok_s','말려들지 말거라. 저자는 마음이 흔들리는 틈을 노린단다.'],['doyun_r','흔들릴 틈이 없어요. 옆에 다들 있으니까요!']],
+  73:[['harin_sc','보였어. 빨간 목도리를 두른 사람이 눈보라 앞에 혼자 서 있어. 칼을 들고.'],['taegu','지하도에 글씨 쓴 사람이다!'],['harin_sc','그런데… 그 사람 등 뒤에서 커다란 문이 닫히고 있어.'],['doyun_r','갇힌 거야. 우리가 찾아서 꺼내 주자!']],
+  75:[['saebom_r','잠깐만요. 저 예띠, 다리를 다쳤어요.'],['taegu_sc','지금 그게 보여요?! 이쪽으로 달려오는데!'],['saebom_r','표식만 깨 주세요. 치료는 제가 할게요!']],
+  78:[['nar','검은 열차가 종점에 서 있습니다. 칸마다 문이 열려 있고, 안은 텅 비어 있습니다.'],['taegu_sc','그날 밤에 본 그 열차야! 다들 어디로 갔지?'],['harin','발자국이 또 있어. 이번에는 도시 밖으로 이어져.'],['manbok_s','성으로 데려간 게로구나.'],['nar','그때, 열차 지붕 위에서 누군가가 이쪽을 내려다봅니다.'],['doyun','…너도?']],
+  80:[['nd2','……누구였더라, 너희.'],['doyun_s','무슨 소리야? 나야, 도윤이!'],['harin','네 눈사람 인형은? 꼭 쥐고 갔잖아.'],['nd4','이거? 언제부터 갖고 있었는지… 모르겠어.'],['manbok_s','힘을 쓸 때마다 마음을 한 조각씩 내주고 있는 게다. 이러다간 아무것도 남지 않아!'],['nd3','상관없어. 무연 님 말씀만 기억하면 돼!'],['doyun_r','그럼 우리가 대신 기억해 줄게. 네가 누군지!']],
+  81:[['harin','눈사람들 색이 더 여러 가지야. 이제 세 가지 속성이 섞여 있어!'],['manbok','소켓에 끼운 공을 잘 살펴보거라. 같은 속성끼리는 특별한 힘이 통하지 않는단다.']],
+  83:[['nar','거리 한복판에 반으로 갈라진 얼음 기둥이 줄지어 있습니다.'],['taegu','이걸 칼 한 번에 잘랐다고? 우와… 나도 저런 거 하고 싶다!'],['doyun','눈덩이부터 똑바로 던지고 말해.'],['taegu','야!'],['manbok','자른 자리가 아직 깨끗하구나. 그리 오래된 일이 아니야.']],
+  85:[['harin','풀어 준 예띠가 벌써 여러 마리째야. 다들 어디서 온 걸까?'],['manbok','산을 지키던 예띠들이 모두 끌려온 게지. 지금쯤 산이 텅 비었을 게다.'],['doyun_r','그럼 산도 돌려받아야죠. 이 친구부터 풀어 줘요!']],
+  88:[['nar','은성 타워 꼭대기. 눈구름 너머로 검은 성이 보입니다.'],['doyun','저게 무연의 성…'],['harin','도시 북쪽 문 앞에 문지기가 서 있어. 그 뒤에 칼 든 사람이 갇혀 있고!'],['saebom','사람들을 지켜 준 그분이에요. 이번에는 우리가 갈 차례예요.'],['taegu_sc','그런데 저 아래… 뭔가 다시 움직이는데?']],
+  90:[['nar','멈췄던 전차 위에 검은 눈이 쌓이더니, 전조등이 보랏빛으로 켜집니다.'],['taegu_sc','아이젠?! 분명히 쉬게 해 줬는데!'],['manbok_s','무연이 다시 깨운 게야. 전보다 더 사나워졌구나.'],['harin','포탄이 연달아 떨어져! 한 번 피했다고 멈추면 안 돼!'],['doyun_r','미안해, 아이젠. 이번에도 꼭 멈춰 줄게!']],
+  93:[['nar','불을 피운 드럼통 옆에서 잠시 쉬어 갑니다.'],['taegu','도윤아, 솔직히 말해 봐. 너 안 무서워?'],['doyun','무서워. 매일.'],['taegu_sc','…진짜? 나만 무서운 줄 알았네.'],['doyun','그래서 같이 가는 거잖아.'],['harin_h','둘 다 이리 와! 코코아 식는다!']],
+  95:[['nar','표식 달린 예띠가 북문으로 가는 길을 막아섭니다. 그런데 큰 어깨가 떨리고 있습니다.'],['harin_sc','저 예띠, 겁먹었어. 우리가 아니라 뒤에 있는 문을 무서워해.'],['manbok_s','문 앞에 더 큰 힘이 있다는 뜻이지. 단단히 준비하거라.']],
+  98:[['muv','그 검객은 사흘 밤낮을 혼자 버텼지. 결국 문 뒤에 갇혔지만.'],['taegu_sc','사, 사흘이나?!'],['saebom_r','갇혔으면 꺼내면 돼요. 다쳤으면 치료하면 되고요. 저 그거 잘해요.'],['doyun_r','들었지, 무연? 우리 쪽엔 새봄이 있어!'],['muv','……시끄러운 아이들이군.']],
+  101:[['nar','무진이 눈 덮인 거리를 말없이 둘러봅니다.'],['mujin','지하도 사람들은… 봤나.'],['doyun','아무도 없었어요. 담요만 남아 있었고요.'],['mujin','모두 잠든 채로 걸어 나갔다. 칼로는 막을 수 없었다.'],['saebom','그래도 끝까지 담요를 덮어 주셨잖아요. 다들 기억할 거예요.'],['mujin','……고맙다.']],
+  103:[['mujin','성문은 눈보라가 잠그고 있다. 눈이 그쳐야 열린다.'],['harin','그 눈보라는 누가 만드는 거예요?'],['mujin','검은 목도리를 두른 아이. 성문 앞에서 혼자 눈을 부르더군.'],['doyun','…너도야.']],
+  105:[['taegu','무진이 형, 나도 칼 쓰는 법 가르쳐 줘!'],['mujin','눈덩이나 똑바로 던져라.'],['taegu','도윤이랑 똑같은 소리를 하네!'],['mujin','…좋은 친구를 뒀군.'],['doyun_r','온다! 저 예띠부터 풀어 주자!']],
+  108:[['harin','또 꿈을 꿨어. 너도가 지금보다 어릴 때야. 눈 오는 역에서 누굴 계속 기다리고 있었어.'],['saebom','누구를요?'],['harin_sc','아무도 안 왔어. 밤이 되니까 눈사람을 만들더라. 혼자 있기 싫어서.'],['doyun','그때 무연이 온 거구나.'],['manbok_s','외로운 아이에게 손을 내민 게지. 따뜻한 손은 아니었지만.']],
+  110:[['nar','성으로 가는 길목을 아이젠이 또다시 막고 서 있습니다.'],['mujin','저 전차는 이 도시에서 가장 부지런했다. 새벽마다 눈길을 열었지.'],['taegu','이번에는 진짜로 깨워 주자. 완전히!'],['harin','과열되면 포격이 더 빨라져. 끝까지 움직여!'],['doyun_r','아이젠, 이번에는 꼭 원래대로 돌려줄게!']],
+  113:[['nar','도윤이 돌려준 분홍 장갑이 하린의 주머니에서 희미하게 빛납니다.'],['harin','장갑이 또 따뜻해졌어. 이번에는 누굴 가리키는 걸까?'],['manbok','빛이 성문 쪽을 보고 있구나. 그 아이가 거기 있는 게야.'],['doyun_r','장갑도 아는 거야. 그 녀석도 데리러 가야 한다는 걸.']],
+  115:[['nar','성문 앞 눈밭. 지금까지 풀어 준 예띠들이 하나둘 모여듭니다.'],['ytf','크릉! 크릉!'],['harin_h','다 같이 왔어! 붙잡힌 친구를 데리러 왔대!'],['doyun_r','좋아, 이 친구도 같이 보내 주자!']],
+  118:[['nar','눈보라가 거세서 한 치 앞도 보이지 않습니다.'],['mujin','이 눈보라 한가운데에 그 아이가 있다.'],['taegu','저기… 우리 너도랑 싸우러 가는 거 맞지?'],['doyun','아니. 데리러 가는 거야.'],['taegu','그래도 눈덩이는 챙긴다?'],['doyun_r','당연하지. 많이 챙겨!']],
+  120:[['nar','검은 성문 앞. 너도가 눈보라 속에 혼자 서 있습니다.'],['nd2','돌아가. 여기서부터는 아무도 못 지나가.'],['doyun','너도야, 우리 기억해?'],['nd4','기억 안 나. 그런데… 왜 눈물이 나지?'],['muv','망설이지 말거라, 너도야. 네 자리는 내 옆뿐이다.'],['nd3','…그래. 난 무연 님만 있으면 돼!'],['harin','거짓말이야! 인형을 그렇게 꼭 쥐고 있으면서!'],['doyun_r','이 눈, 우리가 그치게 해 줄게!']]});
+STB[100].splice(1,0,['harin_sc','바닥이 빛나면 그 칸에 기둥이 떨어져! 바로 옆 칸으로 피해!']);
+Object.assign(STA,{
+  61:[['harin','목소리가 도시 전체에서 들렸어. 그런데 저기, 높은 탑 쪽이 제일 컸어.'],['doyun','그쪽으로 가 보자. 다들 떨어지지 마!']],
+  65:[['nar','풀려난 예띠가 눈에 덮인 지하도 입구를 가리킵니다.'],['ytf','크릉.'],['harin_h','저 안은 바람이 안 분대! 고마워!']],
+  69:[['nar','눈보라가 양쪽으로 갈라지고, 키 큰 그림자가 모습을 드러냅니다.'],['muyeon','첫 번째 시험은 통과했구나. 제법이야.'],['doyun_r','무연!'],['muyeon','나는 200층, 성의 꼭대기에 있다. 올 수 있다면 와 보거라.'],['harin_sc','사라졌어… 그런데 도윤아, 땅이 이상해!']],
+  70:[['nar','아이젠의 엔진이 꺼집니다. 운전석에는 아무도 없습니다.'],['taegu','안에 스티커가 있어. "은성시 제설대. 눈길은 우리가 엽니다."'],['saebom','사람들을 도와주던 전차였네요…'],['doyun','다 끝나면 다시 눈을 치우게 해 주자.']],
+  75:[['saebom','이제 괜찮아요. 붕대는 사흘 뒤에 풀어야 해요. 알겠죠?'],['ytf','크릉!'],['taegu','…알아들은 거야?']],
+  80:[['nd4','…이상해. 이 인형만 보면 여기가 아파.'],['saebom','아픈 건, 마음이 아직 남아 있다는 뜻이에요.'],['nd4','……그런 거, 필요 없어.'],['nar','너도가 눈보라 속으로 걸어갑니다. 이번에는 인형을 떨어뜨리지 않았습니다.'],['harin','봤지? 아직 꼭 쥐고 있었어.'],['doyun_r','늦지 않았어. 서두르자!']],
+  90:[['nar','보랏빛이 꺼지기 직전, 전조등이 노란빛으로 한 번 깜박입니다.'],['taegu','방금 봤어? 인사한 것 같은데?'],['doyun','응. 아직 안에 남아 있나 봐. 원래 아이젠이.']],
+  110:[['nar','보랏빛이 완전히 사라지고, 전조등이 따뜻한 노란빛으로 켜집니다.'],['taegu','움직인다! …어? 우리를 지나쳐 가는데?'],['nar','아이젠이 제설날을 내리고, 성으로 가는 길의 눈을 치우기 시작합니다.'],['mujin','…다시 일하는군.'],['harin_h','길을 열어 주고 있어!'],['doyun','고마워, 아이젠!']],
+  115:[['nar','예띠들이 큰 손을 흔들며 산으로 돌아갑니다.'],['taegu','잘 가! 봄에 또 보자!'],['manbok','산에 지킴이가 돌아가는구나. 봄이 조금 가까워졌어.']],
+  120:[['nar','눈보라가 천천히 멎습니다. 은성시 하늘에 오랜만에 노을이 비칩니다.'],['nd4','…도윤. 하린. 태구.'],['harin_h','기억났어? 우리 이름!'],['nd4','응. 그런데 곧 또 잊어버릴 거야. 그러니까… 이거, 맡아 줘.'],['nar','너도가 낡은 눈사람 인형을 도윤의 손에 쥐여 줍니다.'],['muv','너도야. 돌아오너라.'],['nar','검은 눈이 너도를 감싸고, 성 안으로 사라집니다.'],['doyun_r','맡아 둘게! 꼭 돌려주러 갈게!'],['nar','쿵. 눈보라가 잠그고 있던 성문이 천천히 열립니다.'],['mujin','눈이 그쳤다. 이제 들어갈 수 있다.'],['saebom_r','가요. 사람들도, 너도도 기다리고 있어요.'],['doyun_r','응. 다 같이, 성으로!']]});
+Object.assign(ST_T,{61:'멈춰 버린 도시',63:'얼어붙은 붕어빵',65:'광장의 예띠',68:'지하도의 글씨',69:'무연의 시험',73:'빨간 목도리',75:'다친 예띠',78:'텅 빈 검은 열차',80:'잊어 가는 너도',81:'세 가지 속성',83:'갈라진 얼음 기둥',85:'텅 빈 산',88:'은성 타워',90:'다시 깨어난 아이젠',93:'식어 가는 코코아',95:'겁먹은 예띠',98:'사흘 밤낮',101:'남겨진 담요',103:'눈보라 자물쇠',105:'무진의 한마디',108:'기다리던 아이',110:'눈길을 여는 전차',113:'다시 빛나는 장갑',115:'산으로 돌아가는 예띠',118:'데리러 가는 길',120:'맡겨 둔 인형'});
 {const h=document.querySelector('#ovHub .big');if(h)h.textContent='✨ 스킬 관리'}document.title='눈덩이 디펜스 - 무료 웹 게임';
 })();
 
