@@ -1083,6 +1083,7 @@ function spawnBoss(){S.runBossUp=true;S.zones=[];S.pillar=null;S.pillarCd=null;S
   if(curArea.enBoss){const d=curArea.diff,dc=Math.min(10,d),L={hp:Math.round((30+d*12)*1.8*0.8*expDmg(d)),gap:Math.max(1.1,2.2-dc*0.12),speed:340+dc*15,volley:3,sc:1.25};
     const e={lv:5,boss:true,en:curArea.enBoss,wx:1040,L,row:1,yd:ROW_Y[1],x:W+90,hp:L.hp,max:L.hp,cd:2,hopT:6,anim:-1,animT:0,shots:0,flash:0,born:1,ph:0,hitT:0,dying:0};S.enemies.push(e);S.boss=e;S.minT=3;
     S.banner={text:'표식 달린 예띠가 걸어와요!',t:0};S.shake=0.3;beep(110,0.5,'sawtooth',0.07);hud();return}
+  if(curArea.tank){tkSpawn();return}
   if(curArea.velka){vkSpawn();return}
   if(curArea.muyeon){muSpawn();return}
   if(curArea.humanNeodo){const e=spawnMid(1,900,true);e.mid=false;e.human=true;e.name='너도';e.hp=e.max=Math.round(e.max*2.2);S.boss=e;S.minT=4;S.banner={text:'무연의 추종자 너도가 나타났다!',t:0};S.shake=0.3;beep(110,0.5,'sawtooth',0.07);hud();return}
@@ -1477,9 +1478,9 @@ function update(dt){
     for(const e of S.enemies){
       if(!onRow(e,b.row)||e.hp<=0||b.hit.has(e))continue;const r=46*LV(e).sc*ENEMY_SC;
       if(b.type==='arc'&&b.p<0.5)continue; // 포물선은 올라가는 동안엔 머리 위로 지나감
-      if(b.x>e.x-r&&b.x<e.x+r*0.6){
+      if(b.x>e.x-r-(e.tk?150:0)&&b.x<e.x+r*0.6){
         if((e.nb||e.mu)&&((S.pillar&&S.pillar.hp>0)||propChain())){b.hit.add(e);b.dead=true;S.pops.push({x:e.x,y:b.y-30,t:0,txt:propChain()?'⛓️ 사슬부터!':'🛡️ 기둥부터!',col:'#9cff6a',big:false});break}
-        b.hit.add(e);const cr=Math.random()<S.lvl.crit+(b.crit||0),dm=Math.round((cr?b.dmg*2*(S.gb&&S.gb.crit2&&Math.random()<S.gb.crit2?2:1):b.dmg)*(S.gb&&S.gb.s2x&&!b.ally&&S.t<S.gb.s2x?2:1)*(shoutOn(2)?1.1:1)*(e.star>1?1-0.1*(e.star-1)*(1-((S.gb&&S.gb.starPen)||0)):1)*(e.boss&&S.gb&&S.gb.boss?1+S.gb.boss:1)*(S.samT>0&&!b.ally?4:1)*(e.vulnT>0?e.vulnM||1.3:1)*snArm(e));/* 2성부터 일반 공격 10%씩 덜 들어가요 (눈공 옵션: 별 몹 방어 무시 · 보스 피해) */e.hp=Math.max(0,e.hp-dm);e.flash=0.14;e.hurt=0.35;snowHitLane(b,e,dm);if(e.nb&&dm>0&&!b.ally&&!b.clone)propReflect(dm);if(!b.ally&&!b.clone&&S.gb&&S.gb.el&&dm>0&&window.elemHit)window.elemHit(e);if(!b.ally&&!b.clone&&S.gb&&dm>0&&window.attrHit)window.attrHit(e,b,dm);if(!b.ally&&!b.clone&&S.gb&&S.gb.boom){const bd=Math.max(1,Math.round(dm*S.gb.boom));for(const o of S.enemies)if(o!==e&&o.hp>0&&!o.dying&&Math.abs(o.row-e.row)<=1&&Math.abs(o.x-e.x)<130){o.hp=Math.max(0,o.hp-bd);o.flash=0.12;if(S.gb.stun)o.stun=Math.max(o.stun||0,S.gb.stun);if(o.hp<=0)kill(o)}S.fx.push({img:'fx_firehit',n:6,x:e.x,y:ROW_Y[e.row]-60,t:0,life:0.35,s:0.9})}if(b.lava&&!b.lavaDone){b.lavaDone=1;const l=b.lava.m.skl||0;(S.lavaZ||(S.lavaZ=[])).push({row:e.row,x:e.x,t:4+0.2*l,k:0,dmg:Math.max(1,Math.round(b.dmg/1.5*(0.35+0.05*l)))})}if((b.giant||b.stunT)&&!e.dying){e.stun=b.stunT||2;e.anim=-1;S.shake=Math.max(S.shake,0.15)}S.pops.push({x:e.x+(Math.random()*30-15),y:b.y-26,t:0,txt:(cr?'크리! ':'')+'-'+dm,col:cr?'#ffd23a':'#ffffff',big:cr});if(cr)beep(880,0.07,'square',0.04);if(e.yeti&&e.anim<0)e.hitT=0.35;
+        b.hit.add(e);const cr=Math.random()<S.lvl.crit+(b.crit||0),dm=Math.round((cr?b.dmg*2*(S.gb&&S.gb.crit2&&Math.random()<S.gb.crit2?2:1):b.dmg)*(S.gb&&S.gb.s2x&&!b.ally&&S.t<S.gb.s2x?2:1)*(shoutOn(2)?1.1:1)*(e.star>1?1-0.1*(e.star-1)*(1-((S.gb&&S.gb.starPen)||0)):1)*(e.boss&&S.gb&&S.gb.boss?1+S.gb.boss:1)*(S.samT>0&&!b.ally?4:1)*(e.vulnT>0?e.vulnM||1.3:1)*snArm(e)*tkArm(e));/* 2성부터 일반 공격 10%씩 덜 들어가요 (눈공 옵션: 별 몹 방어 무시 · 보스 피해) */e.hp=Math.max(0,e.hp-dm);e.flash=0.14;e.hurt=0.35;snowHitLane(b,e,dm);if(e.nb&&dm>0&&!b.ally&&!b.clone)propReflect(dm);if(!b.ally&&!b.clone&&S.gb&&S.gb.el&&dm>0&&window.elemHit)window.elemHit(e);if(!b.ally&&!b.clone&&S.gb&&dm>0&&window.attrHit)window.attrHit(e,b,dm);if(!b.ally&&!b.clone&&S.gb&&S.gb.boom){const bd=Math.max(1,Math.round(dm*S.gb.boom));for(const o of S.enemies)if(o!==e&&o.hp>0&&!o.dying&&Math.abs(o.row-e.row)<=1&&Math.abs(o.x-e.x)<130){o.hp=Math.max(0,o.hp-bd);o.flash=0.12;if(S.gb.stun)o.stun=Math.max(o.stun||0,S.gb.stun);if(o.hp<=0)kill(o)}S.fx.push({img:'fx_firehit',n:6,x:e.x,y:ROW_Y[e.row]-60,t:0,life:0.35,s:0.9})}if(b.lava&&!b.lavaDone){b.lavaDone=1;const l=b.lava.m.skl||0;(S.lavaZ||(S.lavaZ=[])).push({row:e.row,x:e.x,t:4+0.2*l,k:0,dmg:Math.max(1,Math.round(b.dmg/1.5*(0.35+0.05*l)))})}if((b.giant||b.stunT)&&!e.dying){e.stun=b.stunT||2;e.anim=-1;S.shake=Math.max(S.shake,0.15)}S.pops.push({x:e.x+(Math.random()*30-15),y:b.y-26,t:0,txt:(cr?'크리! ':'')+'-'+dm,col:cr?'#ffd23a':'#ffffff',big:cr});if(cr)beep(880,0.07,'square',0.04);if(e.yeti&&e.anim<0)e.hitT=0.35;
         S.fx.push(C().impact?{img:C().impact,n:16,x:b.x,y:b.y,t:0,life:0.42,s:0.6}:{img:C().fx+'star',x:b.x,y:b.y,t:0,life:0.22,s:0.3});beep(520,0.08,'triangle',0.05);
         if(b.bounce&&!b.bounced&&!e.dying){const tg=S.enemies.filter(o=>o!==e&&o.hp>0&&!o.dying&&Math.abs(o.row-e.row)===1).sort((p,q)=>Math.abs(p.x-e.x)-Math.abs(q.x-e.x))[0];
           if(tg){b.bounced=true;const bd=Math.max(1,Math.round(dm*0.5)),ty=ROW_Y[tg.row]-60;tg.hp=Math.max(0,tg.hp-bd);tg.flash=0.14;tg.hurt=0.35;
@@ -1532,6 +1533,7 @@ function update(dt){
       if(e.anim<0){e.hopT-=dt;if(e.hopT<=0){e.hopT=6+Math.random()*3;const nr=(e.row+1+Math.floor(Math.random()*2))%ROWS;e.walk={from:ROW_Y[e.row],to:ROW_Y[nr],row:nr,t:0,dur:0.7+0.45*Math.abs(nr-e.row)}}}
     }
     // 빨간불 보스: 중보처럼 위아래 줄로 자유롭게 걸어 다님
+    else if(e.tk){if(tkTick(e,dt))continue}
     else if(e.vk){if(vkTick(e,dt))continue}
     else if(e.mu){if(muTick(e,dt))continue}
     else if(e.nb&&e.wx==null){
@@ -1560,7 +1562,7 @@ function update(dt){
 }
 // 45° 공: 그 줄에서 가장 가까운 몹 위치에 떨어지게 거리를 맞춤 (몹이 없으면 화면 끝까지)
 const YW_T=1.6,YW_STUN=2,NW_T=1.3;   // 너도 스킬: 경고 1.3초 뒤 세로줄 내려치기   // 예띠 스킬: 경고 1.6초 뒤 2초 기절
-function onRow(e,r){return e.row===r||e.row2===r}
+function onRow(e,r){return e.row===r||e.row2===r||e.row3===r}
 function arcTarget(row,bx){let t=null;for(const e of S.enemies)if(onRow(e,row)&&e.hp>0&&!e.dying&&e.x>bx+40&&(!t||e.x<t.x))t=e;return t}
 const arcRange=(row,bx)=>{const t=arcTarget(row,bx);return t?Math.max(80,t.x-bx):W+40-bx};
 function fire(o){
@@ -1621,6 +1623,7 @@ function kill(e){
   if(e.sn){snKill(e);return}
   if(e.v){e.dying=0.9;e.anim=-1;beep(220,0.18,'square',0.04);hud();return}   // 특수 눈사람: 부서지는 동작
   if(e.yeti){e.dying=1.8;e.anim=-1;e.walk=null;S.eballs=[];return}
+  if(e.tk){tkKill(e);return}
   if(e.vk){vkKill(e);return}
   if(e.mu){S.vp=[];e.q=null;if(S.vcap){S.vcap=null;S.stun=0}for(const o of S.enemies.slice())if(o.tag&&o.hp>0&&!o.dying){o.hp=0;kill(o)}e.dying=2.6;e.anim=-1;e.tp=null;S.zones=[];S.props=[];S.eballs=[];S.shake=0.6;S.pops.push({x:e.x,y:ROW_Y[e.row]-250,t:-1.2,txt:'무연: 내가… 지다니…',col:'#e3c8ff',big:true});beep(160,0.5,'sawtooth',0.06);setTimeout(()=>beep(90,0.8,'triangle',0.06),400);hud();return}
   if(e.neodo){e.dying=1.1;e.anim=-1;e.walk=null;e.skA=null;e.enter=null;beep(200,0.25,'square',0.05);setTimeout(()=>beep(140,0.3,'triangle',0.05),250);hud();return} // 예띠는 쓰러지는 동작을 보여 줌
@@ -3148,9 +3151,9 @@ function render(){
       ctx.fillStyle='#fff';ctx.font='48px Jua, sans-serif';ctx.textAlign='center';ctx.fillText(S.banner.text,W/2,308);ctx.globalAlpha=1}
     if(S.boss&&S.boss.hp>0){const B=S.boss,bw=520,bx=(W-bw)/2,by=96;
       ctx.fillStyle='rgba(10,30,62,.78)';ctx.beginPath();ctx.roundRect(bx-10,by-28,bw+20,48,12);ctx.fill();
-      ctx.fillStyle='#fff';ctx.font='19px Jua, sans-serif';ctx.textAlign='left';ctx.fillText(B.vk?'전설 보스 · 벨카론 '+['','','· 기둥 3개','· 광폭화'][B.vp||1]:B.mu?'끝판왕 · 무연'+(propChain()?' (사슬을 부숴요!)':''):B.chapterBoss?((curArea&&curArea.bossLabel)||'보스')+' · '+(B.name||''):B.neodo?(B.human?'무연의 추종자 · 너도':'상자 지킴이 · 뿔설이'):B.nb?'보스 · '+B.name+(S.pillar&&S.pillar.hp>0?' (기둥을 부숴요!)':''):B.name?'중간 보스 · '+B.name:'중간 보스',bx,by-7);
+      ctx.fillStyle='#fff';ctx.font='19px Jua, sans-serif';ctx.textAlign='left';ctx.fillText(B.tk?'보스 · 제설 전차 아이젠'+(B.guard>0?' (방패! 피해 절반)':['','',' · 방패',' · 과열'][B.vp||1]):B.vk?'전설 보스 · 벨카론 '+['','','· 기둥 3개','· 광폭화'][B.vp||1]:B.mu?'끝판왕 · 무연'+(propChain()?' (사슬을 부숴요!)':''):B.chapterBoss?((curArea&&curArea.bossLabel)||'보스')+' · '+(B.name||''):B.neodo?(B.human?'무연의 추종자 · 너도':'상자 지킴이 · 뿔설이'):B.nb?'보스 · '+B.name+(S.pillar&&S.pillar.hp>0?' (기둥을 부숴요!)':''):B.name?'중간 보스 · '+B.name:'중간 보스',bx,by-7);
       ctx.textAlign='right';ctx.fillText(B.hp+' / '+B.max,bx+bw,by-7);
-      ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(bx,by,bw,11);ctx.fillStyle=B.vk?'#35d79b':'#ff8a5c';ctx.fillRect(bx,by,bw*B.hp/B.max,11);if(B.vk){ctx.fillStyle='#fff';for(const q of [.7,.4])ctx.fillRect(bx+bw*q-1,by-2,3,15)}}
+      ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(bx,by,bw,11);ctx.fillStyle=B.tk?'#ffb13d':B.vk?'#35d79b':'#ff8a5c';ctx.fillRect(bx,by,bw*B.hp/B.max,11);if(B.vk||B.tk){ctx.fillStyle='#fff';for(const q of [.7,.4])ctx.fillRect(bx+bw*q-1,by-2,3,15)}}
     if(S.paused){ctx.fillStyle='rgba(8,24,52,.5)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='56px Jua, sans-serif';ctx.textAlign='center';if($('ovTalk').hidden)ctx.fillText('일시정지',W/2,H/2)}
   }
   if(!/^bg_(cave|mall|toyshop)$/.test(bgKey(typeof curArea!=='undefined'?curArea:null))){ctx.fillStyle='#fff';ctx.globalAlpha=0.85;for(const f of flakes){ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill()}ctx.globalAlpha=1}
@@ -3548,7 +3551,7 @@ function tkStep(){if(!tkQ.length){$('ovTalk').hidden=true;$('tkCg').hidden=true;
   if(op.cg){$('tkCg').src='sprites/'+op.cg+'.jpg';$('tkCg').hidden=false}
   if(op.it){$('tkIt').src='sprites/'+op.it+'.webp';$('tkIt').hidden=false;$('tkIt').style.animation='none';void $('tkIt').offsetWidth;$('tkIt').style.animation=''}else $('tkIt').hidden=true;
   $('ovTalk').classList.toggle('nar',!c.img);
-  if(c.img){im.hidden=false;if(im.dataset.who!==who){im.dataset.who=who;im.src='sprites/'+c.img+'.webp';im.style.animation='none';void im.offsetWidth;im.style.animation=''}im.classList.toggle('dark',!!c.dark)}else{im.hidden=true;im.dataset.who=''}
+  if(c.img){im.hidden=false;if(im.dataset.who!==who){im.dataset.who=who;im.src='sprites/'+c.img+'.webp';im.style.animation='none';void im.offsetWidth;im.style.animation=''}im.classList.toggle('dark',!!c.dark);im.style.height=c.h||''}else{im.hidden=true;im.dataset.who=''}
   $('tkName').innerHTML='';$('tkName').hidden=!c.n;$('tkName').append(c.n);if(c.r){const sm=document.createElement('small');sm.textContent=c.r;$('tkName').append(sm)}$('tkTxt').textContent=txt}
 $('ovTalk').onclick=e=>{if(e.target.id==='tkSkip')return;audio();tkStep()};
 $('tkSkip').onclick=()=>{audio();tkQ=[];tkStep()};
@@ -3581,7 +3584,7 @@ const stLabel=k=>FREE_K[k]?SG[FREE_K[k]].n:isH(k)?'착시 '+(k-HB):'1-'+Math.cei
 const runGuide=k=>k in RUN_GUIDE?RUN_GUIDE[k]:'harin';
 const runBoss=k=>(k===903&&RUN)?soloBoss(RUN.f):k===9?{chapterBoss:true,bossName:'표식의 예띠'}:k===7?{neodoBoss:true}:{bossName:'중보'};
 // 단독판 보스 배치: 100층 무연 · 20층마다 너도 · 10층마다 예띠 · 5층마다 뿔설이 · 나머지 층은 중보
-function soloBoss(f){if(f%200===100||f%200===150||f%200===190)return {velka:true,bossName:'벨카론'};if(f>=15&&f%10===5)return {enBoss:'09',bossName:'표식 달린 예띠'};if(f%200===0)return {muyeon:true,bossName:'무연'};if(f%20===0)return {humanNeodo:true,bossName:'너도'};if(f%10===0)return {chapterBoss:true,bossName:'예띠'};if(f%5===0)return {neodoBoss:true,bossName:'뿔설이'};if(f>=17&&(f-17)%7===0){const k=nbPick(f);return {nbBoss:k,bossName:NB[k].n}}return {bossName:'중보'}}   // 빨간불 보스: 17층부터 7층마다 (17·24·31·38…)
+function soloBoss(f){if(f%200===70||f%200===90||f%200===110)return {tank:true,bossName:'제설 전차 아이젠'};if(f%200===100||f%200===150||f%200===190)return {velka:true,bossName:'벨카론'};if(f>=15&&f%10===5)return {enBoss:'09',bossName:'표식 달린 예띠'};if(f%200===0)return {muyeon:true,bossName:'무연'};if(f%20===0)return {humanNeodo:true,bossName:'너도'};if(f%10===0)return {chapterBoss:true,bossName:'예띠'};if(f%5===0)return {neodoBoss:true,bossName:'뿔설이'};if(f>=17&&(f-17)%7===0){const k=nbPick(f);return {nbBoss:k,bossName:NB[k].n}}return {bossName:'중보'}}   // 빨간불 보스: 17층부터 7층마다 (17·24·31·38…)
 // 11층부터 중보 자리: 중보 + 빨간불 보스 5종(31층부터 용암 마왕도) 중 랜덤. 같은 도전 안에서는 그 층 보스가 바뀌지 않음
 function nbPick(f){const R=RUN||{};R.bp=R.bp||{};if(R.bp[f])return R.bp[f];const P=[...NB_CYC].concat(f>=31?['lava']:[]);return R.bp[f]=P[Math.random()*P.length|0]}
 function runStart(k,f){if(chaosPend(k,f)){openChaos('run');return}(PROG.mqGo=PROG.mqGo||{})[k]=1;hideVillage();$('ovRun').hidden=true;const d=stData(k);RUN={k,f:f||Math.min(RUN_MAX,(d.top||0)+1),coins:0,i:0};if(d.ri&&d.ri.f===RUN.f&&d.ri.i<runPhs(k).length){RUN.i=d.ri.i;RUN.resumed=true}runGo()}
@@ -3659,10 +3662,10 @@ function rescueCheck(f){PROG.resc=PROG.resc||{};const L=[];
   if(f>=30&&!PROG.resc.kid){PROG.resc.kid=1;PROG.resc.kidR=0;L.push(['taegu_sc','도, 도윤아?! 살았다…!'],['doyun','태구야! 많이 놀랐지? 이제 같이 가자.'],['taegu','좋아! 이번엔 내가 제대로 보여 줄게!'],...ST_R[30],['nar','🎉 태구 구출! 이제 캐릭터 고르기에서 태구를 고를 수 있어요.'])}
   const G=k=>window.rewardGive?window.rewardGive(k):'';
   if(f>=30&&PROG.resc.kid&&!PROG.resc.kidR){PROG.resc.kidR=1;const n=G('glove1');L.push(['taegu','이거 받아! 내가 몰래 숨겨 둔 글러브야. 헤헤.'],['nar','🎁 '+n+' 획득! 가방 → 🧤 글러브에서 볼 수 있어요.'])}
-  if(f>=50&&!PROG.resc.healer){PROG.resc.healer=1;const n=G('pots');L.push(['nar','🌱 새봄 구출! 이제 캐릭터 고르기에서 새봄을 고를 수 있어요.'],['nar','🎁 '+n+' 획득!'])}
-  if(f>=RESC.samurai&&!PROG.resc.samurai){PROG.resc.samurai=1;const n=G('shard10');L.push(['nar','⚔️ 무진 구출! 이제 캐릭터 고르기에서 무진을 고를 수 있어요.'],['nar','🎁 용병 조각 10개 획득! ('+n+')'])}
-  if(f>=RESC.witch&&!PROG.resc.witch){PROG.resc.witch=1;G('sp5');L.push(['nar','🌙 루나 구출! 이제 캐릭터 고르기에서 루나를 고를 수 있어요.'],['nar','🎁 스탯 포인트 +5 획득!'])}
-  if(f>=RESC.oak&&!PROG.resc.oak){PROG.resc.oak=1;G('sp10');L.push(['nar','🦉 가온 구출! 이제 캐릭터 고르기에서 가온을 고를 수 있어요.'],['nar','🎁 스탯 포인트 +10 획득!'])}
+  if(f>=50&&!PROG.resc.healer){PROG.resc.healer=1;const n=G('pots');L.push(...ST_R[50],['nar','🌱 새봄 구출! 이제 캐릭터 고르기에서 새봄을 고를 수 있어요.'],['nar','🎁 '+n+' 획득!'])}
+  if(f>=RESC.samurai&&!PROG.resc.samurai){PROG.resc.samurai=1;const n=G('shard10');L.push(...ST_R[100],['nar','⚔️ 무진 구출! 이제 캐릭터 고르기에서 무진을 고를 수 있어요.'],['nar','🎁 용병 조각 10개 획득! ('+n+')'])}
+  if(f>=RESC.witch&&!PROG.resc.witch){PROG.resc.witch=1;G('sp5');L.push(...ST_R[150],['nar','🌙 루나 구출! 이제 캐릭터 고르기에서 루나를 고를 수 있어요.'],['nar','🎁 스탯 포인트 +5 획득!'])}
+  if(f>=RESC.oak&&!PROG.resc.oak){PROG.resc.oak=1;G('sp10');L.push(...ST_R[200],['nar','🦉 가온 구출! 이제 캐릭터 고르기에서 가온을 고를 수 있어요.'],['nar','🎁 스탯 포인트 +10 획득!'])}
   if(!L.length)return;saveProg();talk(L)}
 window.rescueCheck=rescueCheck;
 // ===== 속성 구간: 5층마다 몹 속성이 바뀌어요 (1~4층 없음 · 5~29층 1가지 · 30~79층 2가지 · 80~129층 3가지 · 130~154층 4가지 · 그 뒤 5가지) =====
@@ -3714,7 +3717,7 @@ function drawPoster(){const P=S.poster,t=P.t,e=P.e,PW=440,PH=600,cx=W/2;let x;
   ctx.shadowColor='transparent';ctx.textAlign='center';
   /* 사진 칸 (종이 그림 기준 92,300 ~ 982,1050) */
   const fx=x0+100*K,fy=y0+305*K,fw=875*K,fh=740*K;
-  ctx.save();ctx.beginPath();ctx.rect(fx,fy,fw,fh);ctx.clip();try{const ry=e.vk?e.yd:ROW_Y[e.row],sc=e.vk?.8:1.15;ctx.translate(x,fy+fh-48);ctx.scale(sc,sc);ctx.translate(-e.x,-ry);const sv={x:e.x,enter:e.enter,walk:e.walk};drawSnowman(e);Object.assign(e,sv)}catch(err){}ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(fx,fy,fw,fh);ctx.clip();try{const ry=e.vk||e.tk?e.yd:ROW_Y[e.row],plain=!(e.yeti||e.neodo||e.human||e.mu||e.nb||e.en||e.v||e.vk||e.tk),sc=e.tk?.72:e.vk?.8:plain?1.75:e.neodo&&!e.human?1.6:1.15;ctx.translate(x,fy+fh-48);ctx.scale(sc,sc);ctx.translate(-e.x,-ry);const sv={x:e.x,enter:e.enter,walk:e.walk,born:e.born},hb=hpBar,rn=S.running;e.born=1;P.dr=1;S.running=false;hpBar=()=>{};ctx.fillText=ctx.strokeText=ctx.roundRect=()=>{};try{drawSnowman(e)}finally{P.dr=0;S.running=rn;hpBar=hb;delete ctx.fillText;delete ctx.strokeText;delete ctx.roundRect;Object.assign(e,sv)}}catch(err){}ctx.restore();
   ctx.fillStyle='rgba(90,46,16,.75)';ctx.font='15px Jua, sans-serif';ctx.textAlign='left';ctx.fillText(P.f+'층',fx+10,fy+22);ctx.textAlign='center';
   ctx.lineWidth=6;ctx.strokeStyle='rgba(243,224,181,.9)';ctx.font='bold 34px Jua, sans-serif';ctx.strokeText(P.nm,x,fy+fh-14);ctx.fillStyle='#3a1a08';ctx.fillText(P.nm,x,fy+fh-14);
   /* 아래 칸 (92,1100 ~ 982,1380) */
@@ -4110,10 +4113,11 @@ const CN={on:false,im:{},t:0},CNK=['cin_windup','cin_dark','cin_release','cin_bo
 /* 1성·2성 그림마다 발·눈·눈덩이 자리 */
 const CNA={n:'',w:1024,fx:748,fy:1492,sx:520,sy:1452,ft:0,up:[505,372],ki:[555,410,500,430],ball:[155,378],eye:[[493,417,26,37],[628,417,18,38]],rel:[0,-84,1536,1024,1330,700]},
  CNB={n:'2',w:1355,fx:1078,fy:1488,sx:840,sy:1444,ft:328,up:[790,392],ki:[842,430,690,430],ball:[328,382],eye:[[780,437,26,36],[912,434,19,38]],rel:[-65,-19,1680,945,1440,690]};
-const cnC=()=>window.d2On&&d2On()?CNB:CNA,cnSK=()=>'CIN_ST'+cnC().n,cnK=()=>{const n=cnC().n;return ['cin_windup'+n,'cin_dark'+n,'cin_release'+n,'cin_boss','cin_ball']};
+const CNH={n:'3',w:1024,fx:805,fy:1488,sx:600,sy:1452,ft:62,up:[600,410],ki:[640,425,530,430],ball:[230,343],eye:[[591,428,21,37],[691,430,11,33]],rel:[-55,-165,1480,2220,1322,751]};
+const cnC=()=>charKey==='girl'?CNH:window.d2On&&d2On()?CNB:CNA,cnSK=()=>'CIN_ST'+cnC().n,cnK=()=>{const n=cnC().n;return ['cin_windup'+n,'cin_dark'+n,'cin_release'+n,'cin_boss','cin_ball']};
 const cnImg=k=>{if(!CN.im[k]){const i=new Image();i.src='sprites/'+k+'.webp';CN.im[k]=i}return CN.im[k]},cnOk=k=>{const i=cnImg(k);return i.complete&&i.naturalWidth>0};
 /* 금빛 선: 도윤 그림에서 뽑은 선 수천 개 (cin_strokes.js) · 앞발에서 몸을 따라 이어진 거리 순서로 그어짐 */
-let cnST={};function cnStLoad(){const K=cnSK();if(window[K]||cnStLoad.on===K)return;cnStLoad.on=K;const s=document.createElement('script');s.src=cnC().n?'sprites/cin_strokes2.js':'sprites/cin_strokes.js';s.onerror=()=>{cnStLoad.on=0};document.head.append(s)}
+let cnST={};function cnStLoad(){const K=cnSK();if(window[K]||cnStLoad.on===K)return;cnStLoad.on=K;const s=document.createElement('script');s.src='sprites/cin_strokes'+cnC().n+'.js';s.onerror=()=>{cnStLoad.on=0};document.head.append(s)}
 function cnStrokes(){const K=cnSK();if(cnST[K])return cnST[K];const b=atob(window[K]),n=b.length,U=new Uint8Array(n);for(let i=0;i<n;i++)U[i]=b.charCodeAt(i);const V=new DataView(U.buffer),R=[];let p=0;while(p<n){const m=V.getUint16(p,true),k=U[p+8],g=V.getUint16(p+6,true);let x=V.getUint16(p+2,true)/4,y=V.getUint16(p+4,true)/4;p+=9;const P=new Float32Array(m*2+2);P[0]=x;P[1]=y;let L=0;for(let i=1;i<=m;i++){const dx=V.getInt8(p)/4,dy=V.getInt8(p+1)/4;p+=2;x+=dx;y+=dy;L+=Math.hypot(dx,dy);P[i*2]=x;P[i*2+1]=y}R.push({P,k,g,m,L})}return cnST[K]=R}
 /* 블렌더로 만든 중보 부서지는 장면 44장 (sprites/boss3d) : 0~8 금 · 9~27 얼굴 무너짐 · 28~43 폭발 */
 const CN3={n:44,im:[],on:0};function cn3Load(){if(CN3.on)return;CN3.on=1;const q=document.createElement('script');q.src='sprites/cin_boss3d.js';q.onload=()=>{for(const d of window.CIN_B3){const m=new Image();m.src='data:image/webp;base64,'+d;if(m.decode)m.decode().catch(()=>{});CN3.im.push(m)}delete window.CIN_B3};q.onerror=()=>{CN3.on=0};document.head.append(q)}
@@ -4127,13 +4131,13 @@ const cndv=document.createElement('div');cndv.id='ovCin';cndv.hidden=true;cndv.i
 function cnNoise(d,f0,f1,vol,at){if(!ac)return;try{const T=ac.currentTime+(at||0),n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),D=b.getChannelData(0);for(let i=0;i<n;i++)D[i]=Math.random()*2-1;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;q.type='lowpass';q.frequency.setValueAtTime(f0,T);q.frequency.exponentialRampToValueAtTime(f1,T+d);g.gain.setValueAtTime(.0001,T);g.gain.linearRampToValueAtTime(vol*.22,T+.03);g.gain.exponentialRampToValueAtTime(.0008,T+d);s.connect(q);q.connect(g);g.connect(sndOut());s.start(T)}catch(e){}}
 function cnBoom(v){v=Math.min(1,v);cnNoise(.7,500,60,.3*v);beep(95,.45,'sine',.05*v)}
 /* 보스 그림: 중보는 큰 그림, 다른 보스는 게임 속 모습을 크게 떠 옴 */
-const CNBOX={vk:[84,46,236,179],mu:[130,78,190,174],nb:[93,80,231,173],en:[102,72,221,173],hu:[131,55,199,173],ne:[117,87,202,174],ye:[118,75,201,174],et:[110,70,210,174]};
+const CNBOX={tk:[11,86,236,180],vk:[84,46,236,179],mu:[130,78,190,174],nb:[93,80,231,173],en:[102,72,221,173],hu:[131,55,199,173],ne:[117,87,202,174],ye:[118,75,201,174],et:[110,70,210,174]};
 function cnBossCv(e){const c=document.createElement('canvas');c.width=c.height=760;const g=c.getContext('2d');
-  if(e&&!e.yeti&&!e.neodo&&!e.mu&&!e.vk&&!e.nb&&!e.en&&!e.v||!e){g.imageSmoothingQuality='high';g.drawImage(cnImg('cin_boss'),20,20,720,720);return {c,hx:315,hy:290}}
-  const hb=hpBar,ft=ctx.fillText,st=ctx.strokeText,row=S.row,run=S.running,fl=e.flash,dy=e.dying,hu=e.hurt,sn=e.stun,ap=e.app,tp=e.tp,y=e.vk||e.walk&&e.yd?e.yd:ROW_Y[e.row],z=e.vk?1.62:e.mu?1.7:e.nb?1.7:2.1,k=cv.width/W;
+  if(e&&!e.yeti&&!e.neodo&&!e.mu&&!e.tk&&!e.vk&&!e.nb&&!e.en&&!e.v||!e){g.imageSmoothingQuality='high';g.drawImage(cnImg('cin_boss'),20,20,720,720);return {c,hx:315,hy:290}}
+  const hb=hpBar,ft=ctx.fillText,st=ctx.strokeText,row=S.row,run=S.running,fl=e.flash,dy=e.dying,hu=e.hurt,sn=e.stun,ap=e.app,tp=e.tp,y=e.vk||e.tk||e.walk&&e.yd?e.yd:ROW_Y[e.row],z=e.vk?1.62:e.tk?1.9:e.mu?1.7:e.nb?1.7:2.1,k=cv.width/W;
   try{CN.shot=1;hpBar=()=>{};ctx.fillText=ctx.strokeText=()=>{};S.running=false;e.flash=0;e.dying=0;e.hurt=0;e.stun=0;if(ap)e.app=0;if(tp)e.tp=null;ctx.roundRect=()=>{};ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(k*z,0,0,k*z,k*(640-e.x*z),k*(690-y*z));drawSnowman(e);ctx.restore();
     /* 그림이 있는 곳만 찾아 화면에 꽉 차게 */
-    const m=document.createElement('canvas');m.width=320;m.height=180;const mg=m.getContext('2d');mg.drawImage(cv,0,0,320,180);let D=null,a=320,b=180,x2=-1,y2=-1;try{D=mg.getImageData(0,0,320,180).data}catch(q){[a,b,x2,y2]=CNBOX[e.vk?'vk':e.mu?'mu':e.nb?'nb':e.en?'en':e.human?'hu':e.neodo?'ne':e.yeti?'ye':'et']}   /* 파일로 바로 열면 그림을 못 읽어서 미리 잰 자리를 씀 */
+    const m=document.createElement('canvas');m.width=320;m.height=180;const mg=m.getContext('2d');mg.drawImage(cv,0,0,320,180);let D=null,a=320,b=180,x2=-1,y2=-1;try{D=mg.getImageData(0,0,320,180).data}catch(q){[a,b,x2,y2]=CNBOX[e.tk?'tk':e.vk?'vk':e.mu?'mu':e.nb?'nb':e.en?'en':e.human?'hu':e.neodo?'ne':e.yeti?'ye':'et']}   /* 파일로 바로 열면 그림을 못 읽어서 미리 잰 자리를 씀 */
     if(D)for(let Y=0;Y<180;Y++)for(let X=0;X<320;X++)if(D[(Y*320+X)*4+3]>110){a=Math.min(a,X);b=Math.min(b,Y);x2=Math.max(x2,X);y2=Math.max(y2,Y)}
     if(x2<0)return null;const q=cv.width/320,w=(x2-a+3)*q,h=(y2-b+3)*q,f=Math.min(740/w,690/h);g.imageSmoothingQuality='high';g.drawImage(cv,(a-1)*q,(b-1)*q,w,h,380-w*f/2,730-h*f,w*f,h*f)}catch(q){return null}
   finally{CN.shot=0;hpBar=hb;delete ctx.fillText;delete ctx.strokeText;delete ctx.roundRect;if(ap)e.app=ap;if(tp)e.tp=tp;S.running=run;e.flash=fl;e.dying=dy;e.hurt=hu;e.stun=sn}
@@ -4157,7 +4161,7 @@ function cnCracks(){const L=[];for(let i=0;i<13;i++){const a0=i/13*6.283+Math.ra
 function playCin(e,long,done){if(CN.on||!cnK().every(cnOk)||long&&!window[cnSK()]){done&&done();return false}
   const snap=document.createElement('canvas');snap.width=640;snap.height=360;try{snap.getContext('2d').drawImage(cv,0,0,640,360)}catch(q){}
   const B=cnBossCv(e);if(!B){done&&done();return false}const human=!!(e&&(e.yeti||e.human||e.mu||e.vk||e.en||e.nb));   /* 눈으로 된 보스만 부서지고, 나머지는 날아감 */
-  const b3=(!e||!(e.yeti||e.neodo||e.mu||e.vk||e.nb||e.en||e.v))&&cn3Ok();
+  const b3=(!e||!(e.yeti||e.neodo||e.mu||e.tk||e.vk||e.nb||e.en||e.v))&&cn3Ok();
   const fk=b3?'a':'b',fly=long&&cnFlyOk(fk)?fk:null;
   Object.assign(CN,{on:true,A:cnC(),b3,fly,t:0,long,done,snap,B,human,sh:human||b3?[]:cnShards(B,long?95:70),cr:cnCracks(),P:[],cue:{},last:performance.now(),hx:S?S.hx:200,hy:S?S.hy-60:400,seg:long?{fz:.4,ft:2.85,up:3.2,ki:1.05,th:.8,fl:fly?1.4:0,hit:(b3?2.75:2.3)-(fly?.24:0),out:.45}:{fz:.16,ft:0,up:0,ki:0,th:.55,fl:0,hit:b3?1.45:1.15,out:.35}});
   cndv.hidden=false;gdv.hidden=true;cnNoise(.25,5000,400,.25);cnTick(0);requestAnimationFrame(cnFrame);return true}
@@ -4258,9 +4262,9 @@ function cnTick(dt){CN.t+=dt;const G=CN.seg,g=cndv.querySelector('canvas').getCo
   {const b=(h-(CN.human?(LG?1.2:.5):brk));if(b>0){g.save();g.globalAlpha=Math.max(0,1-b*1.8);g.strokeStyle='#e8f8ff';g.lineWidth=40*(1-Math.min(1,b*1.6))+2;g.beginPath();g.ellipse(640,400,b*1500,b*1050,0,0,7);g.stroke();g.restore()}
     const w=cnS((t-(G.hit-.32))/.32);if(w>0){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,'+w+')';g.fillRect(0,0,1280,720)}}}
 /* 게임에 걸기: 그동안 게임은 멈춤 */
-{const _k=kill;kill=function(e){const b=S&&e===S.boss,r=_k.apply(this,arguments);if(b&&RUN&&RUN.k===K&&curArea&&curArea.mode==='run'&&charKey==='boy'&&RUN.f>(stData(K).top||0)&&S.ko<=0&&S.collapse<=0)S.cin=e;return r}}
+{const _k=kill;kill=function(e){const b=S&&e===S.boss,r=_k.apply(this,arguments);if(b&&RUN&&RUN.k===K&&curArea&&curArea.mode==='run'&&(charKey==='boy'||charKey==='girl')&&RUN.f>(stData(K).top||0)&&S.ko<=0&&S.collapse<=0)S.cin=e;return r}}
 {const _u=update;update=function(dt){if(CN.on)return;_u(dt);if(S&&S.cin){const e=S.cin;S.cin=null;const long=RUN&&(RUN.f===1||RUN.f%10===0),q=S;if(playCin(e,long,()=>{if(q.banner)q.banner.t=0;q.fx=[];if(!e.yeti&&!e.mu&&!e.vk&&!e.human&&!e.en&&e.dying>0)e.dying=.02}))S.hold=false}}}
-{const _rs=runStart;runStart=function(){if(charKey==='boy'){cnK().forEach(cnImg);cnStLoad();cn3Load();const f=arguments[1]||nextF();if(f===1)cnFlyLoad('a');else if(f%10===0)cnFlyLoad('b')}return _rs.apply(this,arguments)}}
+{const _rs=runStart;runStart=function(){if(charKey==='boy'||charKey==='girl'){cnK().forEach(cnImg);cnStLoad();cn3Load();const f=arguments[1]||nextF();if(f===1)cnFlyLoad('a');else if(f%10===0)cnFlyLoad('b')}return _rs.apply(this,arguments)}}
 Object.assign(window,{playCin,CN,cnTick,cnEnd,cn3Ok,cnFlyLoad,cnFlyOk,CNF,cnBoom,cnNoise,cnStLoad,cnImgs:()=>cnK().map(cnImg),cnOk});
 // ===================== 플레이어용 시작 페이지 : 왼쪽 시작·순위·이름 / 오른쪽 개발 현황·영상 =====================
 const SK_PLAY='snowball_play_v1',NM_KEY='snowball_play_name';SAVE_KEY=SK_PLAY;
@@ -4948,7 +4952,9 @@ openTQ=function(){const T=tqGet(),got=T.L.reduce((a,q)=>a+(q.got&&q.rw.sp||0),0)
 {const _k=kill;kill=function(e){_k(e);if(e.boss)tqEv('boss')}}
 {const _u=useSkill;useSkill=function(i){const id=equipOf(charKey)[i],c=id&&S&&S.skCd[id]||0;_u(i);if(id&&S&&(S.skCd[id]||0)>c)tqEv('skill')}}
 {const _b=hubBuy;hubBuy=function(a,p,g){const r=_b(a,p,g);if(r&&String(a).startsWith('b:'))tqEv('base');return r}}
-{const _r=runFloorClear;runFloorClear=function(){if(RUN){RUN.stk=(RUN.stk||0)+1;tqEv('streak',0,RUN.stk);if(S&&S.castle>=S.castleMax*.8)tqEv('castle')}return _r()}}
+{const _r=runFloorClear;runFloorClear=function(){if(RUN){const T=tqGet();if(T){T.stk=(T.stk||0)+1;for(const q of T.L)if(q.kind==='streak'&&!q.got&&q.p<q.goal)q.p=Math.min(q.goal,T.stk)}if(S&&S.castle>=S.castleMax*.8)tqEv('castle')}return _r()}}
+/* 지면 연승이 0부터 (그만두기는 진 것이 아님) */
+{const _f=runFail;runFail=function(w){if(RUN&&w!=='quit'){const T=tqGet();if(T){T.stk=0;for(const q of T.L)if(q.kind==='streak'&&!q.got&&q.p<q.goal)q.p=0;saveProg()}}return _f.apply(this,arguments)}}
 {let a=0;const _u=update;update=function(dt){_u(dt);if(S&&S.running&&!S.paused&&!S.poster){a+=dt;if(a>=1){tqEv('play',0,Math.floor(a));a%=1}}}}
 }
 // ===================== 전설 보스 벨카론 (100·150·190층) · 두 줄 보스 =====================
@@ -5153,16 +5159,97 @@ Object.assign(STB,{
 Object.assign(STA,{
   25:[['ytf','크릉!'],['nar','풀려난 예띠가 큰 손으로 산 위쪽을 가리킵니다.'],['harin_h','태구가 저쪽으로 갔대! 고마워!']],
   33:[['nar','역으로 이어진 길에 수많은 발자국이 남아 있습니다.'],['doyun','모두 한 방향으로 갔어. 기차역이야.']],
-  40:[['nd2','…왜 자꾸 같이 다녀? 어차피 다 떠날 텐데.'],['harin','안 떠나. 그래서 할아버지도, 태구도 데리러 온 거야.'],['nd2','……시끄러워!'],['nar','너도는 검은 눈보라 속으로 사라집니다. 바닥에는 낡은 목도리 하나가 남았습니다.'],['manbok','저 아이도… 누군가 데리러 와 주기를 기다렸던 게지.'],['doyun_r','철길을 따라가자. 다음에 만나면 꼭 다시 물어볼 거야.']]});
+  40:[['nd2','…왜 자꾸 같이 다녀? 어차피 다 떠날 텐데.'],['harin','안 떠나. 그래서 할아버지도, 태구도 데리러 온 거야.'],['nd2','……시끄러워!'],['nar','너도는 검은 눈보라 속으로 사라집니다. 바닥에는 낡은 눈사람 인형 하나가 남았습니다.'],['manbok','저 아이도… 누군가 데리러 와 주기를 기다렸던 게지.'],['doyun_r','철길을 따라가자. 다음에 만나면 꼭 다시 물어볼 거야.']]});
 // ---- 지나온 이야기 다시 보기 ----
-const ST_T={1:'숲으로 이어진 발자국',3:'산으로 가는 길',5:'빛나는 분홍 장갑',8:'낯선 목소리',10:'하린의 목소리',11:'할아버지의 목도리',13:'하린이 본 것',14:'불붙은 눈사람',15:'검은 표식',18:'보라색 두건',20:'너도와 첫 대결',21:'혼자 떠난 태구',22:'설산 기사',25:'붕어빵 봉지',28:'화내는 눈사람',30:'태구의 땀',33:'불 꺼진 마을',35:'검은 눈공',38:'하린의 꿈',40:'너도의 목도리',100:'첫 번째 문',150:'두 번째 문',190:'마지막 문'};
+const ST_T={1:'숲으로 이어진 발자국',3:'산으로 가는 길',5:'빛나는 분홍 장갑',8:'낯선 목소리',10:'하린의 목소리',11:'할아버지의 목도리',13:'하린이 본 것',14:'불붙은 눈사람',15:'검은 표식',18:'보라색 두건',20:'너도와 첫 대결',21:'혼자 떠난 태구',22:'설산 기사',25:'붕어빵 봉지',28:'화내는 눈사람',30:'태구의 땀',33:'불 꺼진 마을',35:'검은 눈공',38:'하린의 꿈',40:'너도의 눈사람 인형',100:'첫 번째 문',150:'두 번째 문',190:'마지막 문'};
 {const d=document.createElement('div');d.id='ovRe';d.hidden=true;d.innerHTML='<div class="rp"><h2>📖 지나온 이야기</h2><div class="rl" id="reL"></div><button type="button" class="cl" id="reX">닫기</button></div>';dov.after(d);
 const st=document.createElement('style');st.textContent='#ovRe{position:absolute;inset:0;z-index:62;display:grid;place-items:center;background:rgba(6,14,34,.78);font-family:Jua,sans-serif}#ovRe[hidden]{display:none}#ovRe .rp{width:min(86%,720px);max-height:88%;display:flex;flex-direction:column;gap:10px;background:#13264f;border:2px solid #5f8ad0;border-radius:16px;padding:16px;box-sizing:border-box}#ovRe h2{margin:0;color:#fff;font-size:clamp(17px,2.4vw,28px);font-weight:400;text-align:center}#ovRe .rl{overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0;touch-action:pan-y}#ovRe .rl button{min-height:44px;padding:8px 10px;text-align:left;background:#21407e;color:#eaf3ff;border:1px solid #6f98dc;border-radius:10px;font:clamp(13px,1.7vw,18px) Jua,sans-serif}#ovRe .rl b{color:#ffd76a;font-weight:400;margin-right:.5em}#ovRe .cl{align-self:center;min-height:44px;padding:8px 28px;background:#c4682a;color:#fff;border:0;border-radius:10px;font:clamp(14px,1.8vw,19px) Jua,sans-serif}';document.head.append(st);
 const b=document.createElement('button');b.type='button';b.className='df';b.id='dRe';b.textContent='📖 지나온 이야기';$('dScene').after(b);
-b.onclick=()=>{audio();const top=stData(903).top||0,F=[...new Set([...Object.keys(STB),...Object.keys(STA)].map(Number))].sort((a,c)=>a-c).filter(f=>f<=top);
+b.onclick=()=>{audio();const top=stData(903).top||0,F=[...new Set([...Object.keys(STB),...Object.keys(STA),...Object.keys(ST_R)].map(Number))].sort((a,c)=>a-c).filter(f=>f<=top);
   $('reL').innerHTML=F.length?F.map(f=>'<button type="button" data-f="'+f+'"><b>'+f+'층</b>'+(ST_T[f]||'이야기')+'</button>').join(''):'<p style="color:#cfe0ff;grid-column:1/-1;text-align:center">층을 깨면 이야기가 여기에 모여요.</p>';d.hidden=false};
 $('reX').onclick=()=>{d.hidden=true};
 $('reL').onclick=e=>{const t=e.target.closest('[data-f]');if(!t)return;audio();const f=+t.dataset.f;talk([...(STB[f]||[]),...(STA[f]||[]),...(ST_R[f]||[])])}}
+// ===================== 제설 전차 아이젠 (70·90·110층) · 세 줄 보스 =====================
+/* 체력 100~70% / 70~40% / 40% 이하. 주포 3×3 포격 · 제설 돌진(자기 세 줄) · 제설날 방패 · 기관포 */
+{let TI2=null;const TK=()=>{if(!TI2){TI2=new Image();TI2.src='sprites/tk_aizen.webp'}if(!IMG.vk_ball)IMG.vk_ball=limg('vk_ball');return TI2};window.tkLoad=TK;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),KS=.52,ph=e=>{const h=e.hp/e.max;return h>.7?1:h>.4?2:3},MZ=[[34,238],[36,268],[36,208],[58,247],[60,275],[60,219],[34,238],[34,238],[80,110]];
+const say=(e,t)=>S.pops.push({x:e.x-90,y:Math.max(215,e.yd-250),t:-.9,txt:t,col:'#ffd08a',big:true});
+const lvl=()=>{const m=(RUN&&RUN.f||70)%200;return m>=110?2:m>=90?1:0},shells=n=>[[1,2,2],[1,2,3],[2,3,3]][lvl()][n-1];
+window.tkSpawn=function(){TK();const d=curArea.diff,L={hp:Math.round((30+d*12)*1.75*expDmg(d)),gap:9,speed:420,volley:1,sc:1.25};
+  const e={lv:5,boss:true,tk:true,name:'아이젠',L,row:1,row2:2,row3:3,yd:ROW_Y[2],x:1080,hp:L.hp,max:L.hp,cd:9,anim:-1,animT:0,shots:0,flash:0,born:1,ph:0,hitT:0,dying:0,app:1.6,hopT:5,skT:2,castT:0,vp:1,rage:0,rc:0,yaw:0,q:[],sn:null};
+  S.enemies.push(e);S.boss=e;S.minT=4;S.banner={text:'제설 전차 아이젠! 세 줄에서 맞힐 수 있어요',t:0};S.shake=.45;cnNoise(1.2,240,60,.5);beep(62,.9,'sawtooth',.035);hud()};
+const later=(e,t,f)=>e.q.push({t,f});
+/* 포탑이 도윤 쪽으로 돌고, 1.5초 뒤 그 자리 3×3에 떨어짐 */
+function shell(e){const r=cl(S.row,1,ROWS-2),c=cl(S.col,1,COLS-2);e.yaw=S.row>e.row2?1:S.row<e.row2?2:0;e.aim=1.5;zoneAdd(SHAPES.nine(r,c),1.5,1.3,'b');beep(880,.07,'square',.02);later(e,.22,()=>beep(880,.07,'square',.02));
+  later(e,1.12,()=>{e.rc=.34;S.shake=Math.max(S.shake,.22);cnNoise(.5,700,60,.55);beep(70,.3,'sine',.05);const p=cellPos(r,c);e.shot={t:0,x:p[0],y:p[1]}})}
+function plow(e){say(e,'제설 돌진! 이 세 줄을 비우세요!');const R=[e.row,e.row2,e.row3];e.dash=2.9;for(let i=0;i<COLS;i++){const j=COLS-1-i;zoneAdd(R.map(r=>[r,j]),1.55+i*.17,1.25,'b')}cnNoise(1.4,300,90,.35);e.castT=3}
+function gun(e,n){const R=[e.row,e.row2,e.row3];if(n===1)R.splice(Math.random()*3|0,1);for(const row of R){const y=ROW_Y[row]-62;S.eballs.push({x:e.x-190,y,by:y,x0:e.x,p:0,type:'line',row,v:-(320+n*30),sc:.55,dmg:1,hdmg:Math.round(enemyHit(e,curArea?curArea.diff:1)*.6),img:'vk_ball'})}e.mg=.22;cnNoise(.12,2200,700,.16)}
+window.tkArm=e=>e.tk&&e.guard>0?.5:1;
+/* 늘 true: 보통 몹 공격은 안 씀 */
+window.tkTick=function(e,dt){
+  if(e.rc>0)e.rc-=dt;if(e.mg>0)e.mg-=dt;if(e.aim>0)e.aim-=dt;if(e.shot){e.shot.t+=dt;if(e.shot.t>.4)e.shot=null}
+  if(e.app>0){e.app-=dt;return true}
+  if(e.q.length){for(const q of e.q)q.t-=dt;const D=e.q.filter(q=>q.t<=0);e.q=e.q.filter(q=>q.t>0);for(const q of D)q.f()}
+  const n=ph(e);if(n>e.vp){e.vp=n;e.rage=1;S.shake=.4;S.banner={text:n===2?'아이젠이 제설날을 들어 올려요! 그동안은 피해가 절반이에요':'아이젠 과열! 포격이 더 자주 와요',t:0};cnNoise(.8,400,80,.4);if(n===2)e.skN=2}
+  if(e.dash>0)e.dash-=dt;if(e.rage>0){e.rage-=dt;return true}
+  if(e.guard>0){e.guard-=dt;if(e.guard<=0)e.castT=.3;return true}
+  if(e.castT>0){e.castT-=dt;return true}
+  if(e.mv){const m=e.mv;m.t+=dt;const k=Math.min(1,m.t/m.d),q=k*k*(3-2*k);e.yd=m.a+(m.b-m.a)*q;if(Math.random()<dt*9)S.fx.push({img:'boss_puff',x:e.x-170+Math.random()*320,y:e.yd+10,t:0,life:.5,s:.35});if(k>=.5&&e.row!==m.r){e.row=m.r;e.row2=m.r+1;e.row3=m.r+2}if(k>=1)e.mv=null;return true}
+  e.skT-=dt;if(e.skT<=0&&!(S.zones&&S.zones.length)&&!e.q.length){const k=(e.skN=(e.skN||0)+1)%(n===1?2:3);   /* 1단계: 포격·돌진 / 2단계부터 방패까지 */
+    if(k===1){const N=shells(n);say(e,N>1?'주포 조준! · '+N+'연발':'주포 조준!');for(let i=0;i<N;i++)later(e,i*1.05,()=>shell(e));e.castT=1.2+N*1.05-.4}
+    else if(n>1&&k===0){say(e,'제설날 방패! 피해 절반');e.guard=3.2;e.yaw=0;beep(180,.4,'triangle',.04)}
+    else{plow(e);if(n===3)later(e,2.7,()=>shell(e))}
+    e.skT=(n===1?4.4:n===2?3.8:3.2)+Math.random();return true}
+  e.gT=(e.gT==null?1:e.gT)-dt;if(e.gT<=0){e.gT=[0,2.5,2.4,2][n]*(.85+Math.random()*.3);gun(e,n);return true}
+  e.hopT-=dt;if(e.hopT<=0&&!(S.zones&&S.zones.length)){e.hopT=5+Math.random()*2.5;let r=Math.random()*(ROWS-2)|0;if(r===e.row)r=(r+1)%(ROWS-2);e.mv={t:0,d:.8+.35*Math.abs(r-e.row),a:e.yd,b:ROW_Y[r+1],r};e.yaw=0;cnNoise(.9,220,90,.3)}
+  return true};
+window.tkKill=function(e){e.dying=2.4;e.anim=-1;e.mv=null;e.q=[];e.guard=0;e.dash=0;e.shot=null;S.zones=[];S.eballs=[];S.shake=.5;S.pops.push({x:e.x-60,y:e.yd-250,t:-1,txt:'아이젠 정지…',col:'#ffd08a',big:true});for(let i=0;i<7;i++)S.fx.push({img:'boss_burst',x:e.x-230+Math.random()*370,y:e.yd-30-Math.random()*130,t:-i*.2,life:.5,s:.6+Math.random()*.6});cnNoise(.9,600,50,.5);beep(90,.6,'triangle',.05);hud()};
+function drawTk(e){const im=TK();if(!im.complete||!im.naturalWidth)return;const ps=!!S.poster||CN.shot,t=S.t,z=depthSc(e.yd)*1.02,q=KS*z,hot=e.vp||1;let x=e.x,y=e.yd,f=0,al=1;
+  if(e.dying>0){f=8;al=cl(e.dying/.6,0,1)}else if(ps){if(S.poster&&S.poster.dr)x+=148*q}
+  else{if(e.app>0){x+=e.app*e.app*170}if(e.dash>0){const u=2.9-e.dash;x-=u<1.35?-14*Math.sin(u*40)*.2+(-24)*cl(u/1.2,0,1):cl((u-1.35)/.35,0,1)*cl((2.9-u)/.7,0,1)*120}
+    f=e.guard>0?(e.guard>3.05||e.guard<.15?6:7):e.rc>0?3+e.yaw:e.aim>0?e.yaw:0;if(e.mv||e.app>0)y+=Math.sin(t*38)*1.6;else y+=Math.sin(t*22)*.5;if(e.rc>0)x+=e.rc*26}
+  const X=v=>x+(v-618)*q,Y=v=>y+(v-417)*q;ctx.save();
+  if(!ps){ctx.globalAlpha=.34*al;ctx.fillStyle='#0a1030';ctx.beginPath();ctx.ellipse(X(590),Y(440),360*q,72*q,0,0,TAU);ctx.fill();
+    if(S.running&&onRow(e,S.row)&&!e.dying){ctx.globalAlpha=.95;ctx.strokeStyle='rgba(255,214,90,.95)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X(590),Y(440),372*q,84*q,0,0,TAU);ctx.stroke()}}
+  ctx.globalAlpha=al;const dr=()=>ctx.drawImage(im,f%3*720,Math.floor(f/3)*450,720,450,X(0),Y(0),1000*q,625*q);dr();
+  if(e.flash>0&&!e.dying){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.28;dr();ctx.globalCompositeOperation='source-over'}
+  if(!ps){const sm=(sx,sy,n,c)=>{for(let i=0;i<n;i++){const k=(t*.7+i/n)%1;ctx.globalAlpha=.3*(1-k)*al;ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(sx)+k*34+Math.sin(i*3+t)*5,Y(sy)-k*70,(7+k*20)*z,0,TAU);ctx.fill()}};
+    sm(900,265,3,'#c9d3e2');if(hot>1||e.dying)sm(706,190,4,'#59606e');if(hot>2||e.dying)sm(507,205,5,'#3c404a');
+    if(e.aim>0&&!e.dying){const M=MZ[f],k=1-e.aim/1.5;glow(X(M[0]),Y(M[1]),(20+40*k)*z,'255,150,60',.35+.5*k)}
+    if(e.rc>.12){const M=MZ[f],a=(e.rc-.12)/.22;glow(X(M[0]),Y(M[1]),150*z,'255,190,90',a);glow(X(M[0]),Y(M[1]),60*z,'255,255,230',a)}
+    if(e.mg>0){glow(X(230),Y(330),46*z,'190,230,255',e.mg*4)}
+    if(e.shot){const u=e.shot.t/.38,M=MZ[0],a=[X(M[0]),Y(M[1])],px=a[0]+(e.shot.x-a[0])*u,py=a[1]+(e.shot.y-40-a[1])*u-Math.sin(Math.PI*u)*120,b=IMG.vk_ball;if(b&&b.complete&&b.naturalWidth){ctx.globalAlpha=1;const w=b.naturalWidth*.85,h=b.naturalHeight*.85;ctx.drawImage(b,px-w/2,py-h/2,w,h)}}
+    if(e.guard>0){ctx.globalAlpha=.5+.2*Math.sin(t*8);ctx.strokeStyle='#9fdcff';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(X(330),Y(330),190*q,180*q,0,Math.PI*.55,Math.PI*1.5);ctx.stroke()}}
+  ctx.restore();if(e.stun>0&&!e.dying&&!ps)stunStars(X(520),Y(60))}
+{const _ds=drawSnowman;drawSnowman=function(e){if(e.tk)drawTk(e);else _ds(e)}}
+Object.assign(STB,{70:[['nar','텅 빈 도로 끝에서 땅이 울립니다.'],['taegu_sc','저, 저거… 눈 치우는 전차 아니야? 왜 우리한테 오는데!'],['manbok_s','은성시의 제설 전차 아이젠이구나. 무연의 마법에 걸려 사람을 막고 있는 게야.'],['harin','포탑이 돌면 바닥이 빨갛게 변해. 그 자리에서 멀리 떨어져!'],['doyun_r','눈을 치우던 전차라면, 멈춰서 쉬게 해 주자!']]});ST_T[70]='제설 전차 아이젠'}
+// ===================== 하츄 이야기 그림 15장 · 이야기 41~60층 · 구출 대사 =====================
+{const N={n:'너도',r:'무연의 추종자',alt:1};
+Object.assign(CAST,{nd:{n:'???',img:'dl_neodoh',alt:1,dark:1},nd2:{...N,img:'dl_neodoh'},nd3:{...N,img:'dl_neodoh_angry'},nd4:{...N,img:'dl_neodoh_lonely'},ytf:{n:'예띠',img:'dl_yeti_free',alt:1},
+  saebom:{n:'새봄',r:'마을 사람들을 돌보는 아이',img:'dl_saebom'},saebom_s:{n:'새봄',r:'마을 사람들을 돌보는 아이',img:'dl_saebom_scared',alt:1},saebom_r:{n:'새봄',r:'마을 사람들을 돌보는 아이',img:'dl_saebom_resolve',alt:1},
+  mujin:{n:'무진',r:'도시를 지키던 검객',img:'dl_mujin'},luna:{n:'루나',r:'무연의 옛 제자',img:'dl_luna'},gaon:{n:'가온',r:'숲의 수호자',img:'dl_gaon'},
+  muyeon:{n:'무연',r:'흑마법사',img:'dl_muyeon',alt:1,h:'94%'},muyeon_a:{n:'무연',r:'흑마법사',img:'dl_muyeon_angry',alt:1,h:'94%'}});
+CAST.neodo.img=CAST.shadow.img='dl_neodoh';
+STB[40][2][0]='nd4';STA[40][0][0]='nd4';STA[40][2][0]='nd3';
+Object.assign(STB,{
+  41:[['nar','눈에 덮인 철길이 산 아래로 길게 이어져 있습니다.'],['taegu','이 길만 따라가면 역이 나와. 다리는 아프지만… 난 괜찮아!'],['doyun','태구야, 업어 달라는 얼굴인데?'],['taegu_sc','아, 아니거든!']],
+  43:[['nar','나무 의자에 하얀 붕대가 단정하게 감겨 있습니다. 매듭마다 작은 초록 십자가가 붙어 있습니다.'],['harin','누가 다친 사람들을 치료해 줬나 봐. 매듭이 아주 꼼꼼해.'],['manbok','아직 마르지 않은 약 냄새가 나는구나. 멀지 않은 곳에 있겠어.'],['doyun_r','그 사람도 위험해. 빨리 찾아보자!']],
+  45:[['nar','왕관을 쓴 눈사람이 손을 들자, 다른 눈사람들의 눈빛이 매서워집니다.'],['harin','저 왕관 눈사람이 있으면 다들 더 빨리 던져!'],['doyun_r','그럼 대장부터 쓰러뜨리자.']],
+  48:[['harin_sc','보였어. 초록 방울 모자를 쓴 언니가 사람들 앞을 막고 서 있어.'],['harin_sc','언니도 무서운데… 도망가지 않고 있어.'],['doyun_r','조금만 버텨 줘. 거의 다 왔어!']],
+  50:[['saebom_s','가까이 오지 마세요! 이분들은 아직 못 움직인단 말이에요!'],['ytv','크르르르!'],['saebom_s','누, 누구세요? 여긴 위험해요. 어서 도망가요!'],['doyun','도망가려고 온 게 아니야. 데리러 온 거야.'],['doyun_r','뒤에서 사람들을 지켜 줘. 앞은 우리가 막을게!']],
+  53:[['saebom','끌려간 분들은 손이 얼음처럼 차가웠어요. 그런데 상처는 하나도 없었어요.'],['manbok_s','마음의 온기를 빼앗긴 게다. 무연이 모으는 힘이 바로 그거란다.'],['saebom_r','그럼 약보다 따뜻한 게 필요하겠네요. 제가 할 수 있는 건 다 해 볼게요.']],
+  55:[['nar','표식이 달린 예띠가 달려오는 순간, 낯익은 큰 손이 앞을 막아섭니다.'],['ytf','크릉!'],['harin_h','저번에 풀어 준 예띠야! 우리를 도와주러 왔어!'],['doyun','고마워. 이번에도 친구를 풀어 주자!']],
+  58:[['nar','멀리서 기차 소리가 길게 울립니다.'],['taegu_sc','저 소리야! 그날 밤에 들은 검은 열차!'],['harin','누가 철길 위에 혼자 서 있어. 눈밭에서 뭔가를 찾고 있어. 울 것 같은 얼굴이야.'],['doyun','…너도구나.']],
+  60:[['nar','눈 내리는 기차역. 수많은 발자국이 검은 열차 앞에서 끊겨 있습니다.',{cg:'bg_station'}],['nd2','여기까지 왔네. 하지만 이 열차는 못 타.'],['doyun','너도, 이거 네 거지? 네가 떨어뜨린 눈사람 인형.'],['nd4','……그걸 왜 갖고 왔어.'],['harin','소중한 것 같아서. 그것뿐이야.'],['nd3','그만해! 그런 말 들으면… 힘이 약해진단 말이야!'],['manbok_s','마음이 흔들리고 있구나. 지금이 막을 때다!'],['doyun_r','너도를 막고, 저 열차에 타자!']]});
+Object.assign(STA,{
+  41:[['harin','할아버지, 철길 옆에 누가 불을 피운 자국이 있어요.'],['manbok','허허, 우리보다 먼저 지나간 사람이 있는 모양이구나.']],
+  55:[['nar','풀려난 예띠 둘이 서로를 꼭 끌어안습니다.'],['ytf','크릉, 크릉!'],['taegu','저 친구들도 가족을 찾았네. 우리도 꼭 찾자!']],
+  60:[['nd4','…왜 끝까지 안 미워해? 내가 다 잡아갔는데.'],['doyun','미워. 그런데 너도 데리러 와 줄 사람이 필요해 보여서.'],['nd4','……은성시로 오지 마. 거기선 나도 못 말려.'],['nar','너도는 눈사람 인형을 꼭 쥐고 눈보라 속으로 사라집니다.'],['taegu','얘들아, 문 닫힌다! 빨리 타!'],['nar','산악열차가 은성시를 향해 출발합니다. 백설 스키 마을의 불빛이 하나둘 멀어집니다.',{cg:'bg_station'}],['harin','도윤아, 봄이 오면 다 같이 여기로 돌아오자.'],['doyun_r','응. 한 명도 빠짐없이. 약속!']]});
+Object.assign(ST_R,{50:[['saebom','정말… 이겼네요. 다들 무사해요. 고마워요!'],['doyun','혼자서 이 많은 사람들을 지킨 거야?'],['saebom','저는 새봄이에요. 다친 사람이 있으면 그냥 못 지나가거든요.'],['harin_h','언니도 같이 가요! 언니가 있으면 정말 든든할 거예요.'],['saebom_r','좋아요. 여러분이 다치지 않게, 이번엔 제가 지켜 드릴게요!']],
+  100:[['mujin','……꼬마들이 저 문지기를 쓰러뜨렸다고?'],['taegu','꼬마라니! 형은 여기서 혼자 뭐 했는데?'],['mujin','도시를 지켰다. 아무도 남지 않을 때까지.'],['doyun','이제 혼자가 아니에요. 같이 가요.'],['mujin','…무진이다. 성으로 가는 길은 내가 안다.']],
+  150:[['luna','흥, 구해 달라고 한 적 없거든요. …그래도, 고마워요.'],['harin','언니는 무연의 제자였어요?'],['luna','예전에는요. 봄을 없애려는 걸 알고 막으려다 갇혔어요.'],['luna','무연의 힘은 검은 눈송이에 모여 있어요. 그걸 깨면 이길 수 있어요.'],['doyun_r','좋은 걸 알려 줬어. 같이 끝내러 가자!']],
+  200:[['muyeon_a','어째서… 영원한 겨울이, 이런 아이들에게…!'],['nar','검은 눈송이가 깨지고, 갇혀 있던 따뜻한 바람이 성 안을 가득 채웁니다.'],['gaon','오래 기다렸어. 숲이 너희 발소리를 듣고 있었단다.'],['gaon','나는 가온. 이제 봄을 부를 수 있어. 너희 덕분이야.'],['harin_h','도윤아, 봐! 눈 사이로 꽃이 피고 있어!'],['taegu','그날 저녁 내기, 아직 안 잊었지?'],['doyun','당연하지. 다 같이 집에 가자!']]});
+Object.assign(ST_T,{41:'눈 덮인 철길',43:'초록 십자가',45:'왕관 눈사람',48:'초록 방울 모자',50:'도망가지 않는 아이',53:'차가운 손',55:'돌아온 예띠',58:'기차 소리',60:'은성시로 가는 열차',200:'봄'})}
 {const h=document.querySelector('#ovHub .big');if(h)h.textContent='✨ 스킬 관리'}document.title='눈덩이 디펜스 - 무료 웹 게임';
 })();
 
